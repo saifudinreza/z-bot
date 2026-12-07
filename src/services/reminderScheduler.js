@@ -1,12 +1,12 @@
 // Pengingat "Nanti". Datanya di database, jadi yang jatuh tempo saat bot mati
 // tetap terkirim begitu bot hidup lagi (setTimeout per pengingat akan hilang).
-const { setTimeout: sleep } = require('node:timers/promises');
 const { RESTJSONErrorCodes } = require('discord.js');
 const inviteRepo = require('../repositories/inviteRepo');
 const dmSettingsRepo = require('../repositories/dmSettingsRepo');
 const inviteService = require('./inviteService');
 const logger = require('../lib/logger');
-const { safeText } = require('../lib/text');
+const { safeText } = require('../lib/replies');
+const { queueDm } = require('../lib/dmQueue');
 
 const REMIND_AFTER_MS = 15 * 60 * 1000;
 const TICK_MS = 30 * 1000;
@@ -27,16 +27,17 @@ async function tick(client) {
 
       try {
         const name = await inviteService.displayName(client, due.guild_id, due.inviter_id);
-        await client.users.send(due.user_id, {
-          content: `⏰ Jadi ikut mabar sama **${safeText(name)}**? (${due.mode}, ${safeText(due.time_text)})`,
-          components: [inviteService.answerRow('ingat', due.invite_id, ['gas', 'tidak'])],
-        });
+        await queueDm(() =>
+          client.users.send(due.user_id, {
+            content: `⏰ Jadi ikut mabar sama **${safeText(name)}**? (${due.mode}, ${safeText(due.time_text)})`,
+            components: [inviteService.answerRow('ingat', due.invite_id, ['gas', 'tidak'])],
+          }),
+        );
       } catch (error) {
         if (error.code !== RESTJSONErrorCodes.CannotSendMessagesToThisUser) {
           logger.error(`Gagal mengirim pengingat ke user ${due.user_id}`, error);
         }
       }
-      await sleep(inviteService.settings.dmDelayMs);
     }
   } finally {
     running = false;

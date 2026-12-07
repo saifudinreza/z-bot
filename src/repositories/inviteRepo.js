@@ -14,12 +14,23 @@ const selectLastInvited = db.prepare(`
   JOIN invites i ON i.id = t.invite_id
   WHERE t.user_id = ? AND t.status != 'cooldown'
 `);
+const countByInviter = db.prepare(`
+  SELECT COUNT(*) AS total FROM invite_targets t
+  JOIN invites i ON i.id = t.invite_id
+  WHERE i.inviter_id = ? AND i.created_at > ? AND t.status != 'cooldown'
+`);
+// Ajakan yang rekapnya belum pernah terkirim (bot mati di tengah pengiriman).
+const selectWithoutRecap = db.prepare('SELECT id FROM invites WHERE recap_message_id IS NULL AND expires_at > ?');
+const closeUnsent = db.prepare(`
+  UPDATE invite_targets SET status = 'dm_closed'
+  WHERE invite_id = ? AND status = 'pending' AND dm_message_id IS NULL
+`);
 const updateStatus = db.prepare(`
   UPDATE invite_targets SET status = @status, dm_message_id = COALESCE(@dmMessageId, dm_message_id)
   WHERE invite_id = @inviteId AND user_id = @userId
 `);
 const updateAnswer = db.prepare(`
-  UPDATE invite_targets SET status = @status, responded_at = @now, remind_at = @remindAt, reminded = 0
+  UPDATE invite_targets SET status = @status, responded_at = @now, remind_at = @remindAt
   WHERE invite_id = @inviteId AND user_id = @userId
 `);
 const selectDue = db.prepare(`
@@ -36,18 +47,29 @@ const updateRecap = db.prepare('UPDATE invites SET recap_message_id = ? WHERE id
 
 const lastInvitedAt = (userId) => selectLastInvited.get(userId).at;
 
-// Cek cooldown dan catat target dalam satu transaksi, SEBELUM DM dikirim.
-// Dengan begitu dua /ajak yang jalan bersamaan tidak bisa sama-sama lolos.
-const addTarget = db.transaction(({ inviteId, userId, status, now, cooldownMs }) => {
-  const last = lastInvitedAt(userId);
-  const finalStatus = last !== null && now - last < cooldownMs ? 'cooldown' : status;
-  insertTarget.run(inviteId, userId, finalStatus);
-  return finalStatus;
+// Cek kuota pengajak, cek cooldown, dan catat SEMUA target dalam satu transaksi, sebelum DM pertama.
+// Dua /ajak bersamaan tidak bisa sama-sama lolos, dan restart di tengah pengiriman tidak menghilangkan target.
+// Mengembalikan null kalau kuota pengajak habis.
+const createInvite = db.transaction((invite, targets, { cooldownMs, quota }) => {
+  const now = invite.createdAt;
+  const entries = targets.map(({ userId, status }) => {
+    const last = lastInvitedAt(userId);
+    return { userId, status: last !== null && now - last < cooldownMs ? 'cooldown' : status };
+  });
+  const fresh = entries.filter((entry) => entry.status !== 'cooldown').length;
+  if (countByInviter.get(invite.inviterId, now - cooldownMs).total + fresh > quota) return null;
+
+  const inviteId = Number(insertInvite.run(invite).lastInsertRowid);
+  for (const { userId, status } of entries) insertTarget.run(inviteId, userId, status);
+  return { inviteId, entries };
 });
 
 module.exports = {
-  createInvite: (data) => Number(insertInvite.run(data).lastInsertRowid),
-  addTarget,
+  createInvite,
+  getIdsWithoutRecap: (now) => selectWithoutRecap.all(now).map((row) => row.id),
+  closeUnsentTargets: (inviteId) => {
+    closeUnsent.run(inviteId);
+  },
   lastInvitedAt,
   getInvite: (inviteId) => selectInvite.get(inviteId),
   getTarget: (inviteId, userId) => selectTarget.get(inviteId, userId),

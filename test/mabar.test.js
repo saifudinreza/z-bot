@@ -12,10 +12,12 @@ const inviteService = require('../src/services/inviteService');
 const scheduler = require('../src/services/reminderScheduler');
 const ajakButton = require('../src/buttons/ajak');
 const lobbyButton = require('../src/buttons/lobby');
-const { parseUserIds, safeText } = require('../src/lib/text');
+const { parseUserIds } = require('../src/lib/text');
+const { safeText } = require('../src/lib/replies');
+const dmQueue = require('../src/lib/dmQueue');
 const { loadCommands, loadButtons } = require('../src/lib/loader');
 
-inviteService.settings.dmDelayMs = 0;
+dmQueue.settings.delayMs = 0;
 
 const id = (n) => String(100000000000000000n + BigInt(n));
 const apiError = (code) => Object.assign(new Error('api'), { code });
@@ -95,7 +97,7 @@ test('semua command dan tombol termuat', () => {
 });
 
 test('mention diparse, role dan channel diabaikan, link tersamar dinetralkan', () => {
-  assert.deepEqual(parseUserIds(`<@${id(1)}> <@!${id(2)}> <@&${id(3)}> <#${id(4)}> <@${id(1)}>`), [id(1), id(2)]);
+  assert.deepEqual(parseUserIds(`<@${id(1)}> <@!${id(2)}> <@&${id(3)}> <#${id(4)}> <@${id(1)}> <@99999999999999999999>`), [id(1), id(2)]);
   assert.doesNotMatch(safeText('[a](https://x.y) [b](https://x.y)'), /(?<!\\)\[/);
 });
 
@@ -141,6 +143,12 @@ test('tombol DM, ganti jawaban, rekap diedit, pengingat sekali', async () => {
 
   db.prepare('UPDATE invite_targets SET remind_at = 0 WHERE invite_id = ?').run(inviteId);
   await scheduler.tick(discord.client);
+  await scheduler.tick(discord.client);
+  assert.equal(discord.sent.dm.length, 2);
+
+  // Klik Nanti lagi setelah diingatkan tidak memicu pengingat kedua.
+  await ajakButton.execute(click(discord, `ajak:jawab:${inviteId}:nanti`, a).interaction);
+  db.prepare('UPDATE invite_targets SET remind_at = 0 WHERE invite_id = ?').run(inviteId);
   await scheduler.tick(discord.client);
   assert.equal(discord.sent.dm.length, 2);
 
@@ -195,4 +203,35 @@ test('lobby: penuh, ping dibatasi, host tidak bisa keluar, hanya host menutup', 
   await press('tutup', host);
   assert.equal(lobbyRepo.get(lobbyId).status, 'closed');
   assert.match((await press('ikut', b))[1].content, /ditutup/);
+});
+
+test('kuota pengajak berlaku juga untuk ajakan bersamaan', async () => {
+  const discord = fakeDiscord();
+  const group = (start) => Array.from({ length: 10 }, (_, i) => id(start + i));
+  const results = await Promise.all([200, 220, 240].map((start) => invite(discord, id(7), group(start))));
+
+  assert.deepEqual(results.map((r) => r.ok), [true, true, false]);
+  assert.match(results[2].reason, /Maksimal 20/);
+  assert.equal(discord.sent.dm.length, 20);
+});
+
+test('ajakan yang terputus karena restart: yang belum di-DM di-mention di channel', async () => {
+  const [host, a] = [8, 51].map(id);
+  const discord = fakeDiscord();
+  const now = Date.now();
+  const { inviteId } = inviteRepo.createInvite(
+    {
+      guildId: id(800), channelId: id(900), inviterId: host, mode: 'Rank', timeText: '20.00',
+      message: null, createdAt: now, expiresAt: now + 60_000,
+    },
+    [{ userId: a, status: 'pending' }],
+    { cooldownMs: 600_000, quota: 20 },
+  );
+
+  await inviteService.recoverInterrupted(discord.client);
+  await inviteService.recoverInterrupted(discord.client);
+
+  assert.equal(inviteRepo.getTarget(inviteId, a).status, 'dm_closed');
+  assert.equal(discord.sent.channel.length, 1);
+  assert.deepEqual(discord.sent.channel[0].allowedMentions, { users: [a] });
 });

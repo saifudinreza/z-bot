@@ -2,6 +2,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 const lobbyRepo = require('../repositories/lobbyRepo');
 const { mention } = require('../lib/text');
+const { safeText } = require('../lib/replies');
 
 function renderLobby(lobbyId) {
   const lobby = lobbyRepo.get(lobbyId);
@@ -13,7 +14,7 @@ function renderLobby(lobbyId) {
   );
   const embed = new EmbedBuilder()
     .setColor(closed ? 0x99aab5 : lobby.status === 'full' ? 0x57f287 : 0x5865f2)
-    .setTitle(`🎮 Lobby ${lobby.mode}, ${lobby.time_text}${closed ? ' (Ditutup)' : ''}`.slice(0, 256))
+    .setTitle(`🎮 Lobby ${lobby.mode}, ${safeText(lobby.time_text)}${closed ? ' (Ditutup)' : ''}`.slice(0, 256))
     .setDescription(
       [`Host: ${mention(lobby.host_id)}`, '', ...slots, '', `**${members.length}/${lobby.slots} slot**`].join('\n'),
     );

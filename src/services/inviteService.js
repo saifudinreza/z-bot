@@ -1,17 +1,19 @@
 // Inti ajakan mabar. Dipakai /ajak, /squad ajak, tombol DM, dan nanti perintah suara (Fase 6).
-const { setTimeout: sleep } = require('node:timers/promises');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, RESTJSONErrorCodes } = require('discord.js');
 const inviteRepo = require('../repositories/inviteRepo');
 const dmSettingsRepo = require('../repositories/dmSettingsRepo');
 const logger = require('../lib/logger');
 const { DEFAULT_TIME } = require('../lib/inviteOptions');
-const { mention, safeText } = require('../lib/text');
+const { mention } = require('../lib/text');
+const { safeText } = require('../lib/replies');
+const { queueDm } = require('../lib/dmQueue');
 
 const MAX_TARGETS = 10;
 const COOLDOWN_MS = 10 * 60 * 1000;
+// Batas per pengajak dalam jendela cooldown, supaya satu orang tidak bisa DM seisi server.
+const INVITER_QUOTA = 20;
 const EXPIRY_MS = 3 * 60 * 60 * 1000;
 const COLOR = 0x5865f2;
-const settings = { dmDelayMs: 1000 };
 
 const STATUS = {
   gas: { icon: '✅', label: 'Gas', summary: 'gas' },
@@ -76,7 +78,7 @@ async function renderRecap(client, inviteId) {
 
   const embed = new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle(`🎮 Ajakan mabar dari ${name}: ${invite.mode}, ${invite.time_text}`.slice(0, 256))
+    .setTitle(`🎮 Ajakan mabar dari ${safeText(name)}: ${invite.mode}, ${safeText(invite.time_text)}`.slice(0, 256))
     .setDescription(`${lines.join('\n')}\n\n${counts.join(' · ')}`);
 
   const mentionIds = targets.filter((t) => NEEDS_MENTION.has(t.status)).map((t) => t.user_id);
@@ -163,16 +165,28 @@ async function sendInvites({ guild, channel, inviter, targetIds, mode, timeText,
   }
 
   const now = Date.now();
-  const inviteId = inviteRepo.createInvite({
-    guildId: guild.id,
-    channelId: channel.id,
-    inviterId: inviter.id,
-    mode,
-    timeText,
-    message,
-    createdAt: now,
-    expiresAt: now + EXPIRY_MS,
-  });
+  const created = inviteRepo.createInvite(
+    {
+      guildId: guild.id,
+      channelId: channel.id,
+      inviterId: inviter.id,
+      mode,
+      timeText,
+      message,
+      createdAt: now,
+      expiresAt: now + EXPIRY_MS,
+    },
+    members.map((member) => ({
+      userId: member.id,
+      status: dmSettingsRepo.isDmEnabled(member.id) ? 'pending' : 'dm_off',
+    })),
+    { cooldownMs: COOLDOWN_MS, quota: INVITER_QUOTA },
+  );
+  if (!created) {
+    return { ok: false, notMember, reason: `Kebanyakan ngajak nih. Maksimal ${INVITER_QUOTA} orang per 10 menit.` };
+  }
+
+  const { inviteId, entries } = created;
   const payload = invitePayload({
     inviteId,
     inviterName: inviter.displayName,
@@ -185,22 +199,11 @@ async function sendInvites({ guild, channel, inviter, targetIds, mode, timeText,
   const results = [];
   sending.add(inviteId);
   try {
-    let dmSent = false;
-    for (const member of members) {
-      let status = inviteRepo.addTarget({
-        inviteId,
-        userId: member.id,
-        status: dmSettingsRepo.isDmEnabled(member.id) ? 'pending' : 'dm_off',
-        now: Date.now(),
-        cooldownMs: COOLDOWN_MS,
-      });
-
+    for (const [i, member] of members.entries()) {
+      let { status } = entries[i];
       if (status === 'pending') {
-        // Jeda antar DM, supaya tidak kena rate limit atau dianggap spam.
-        if (dmSent) await sleep(settings.dmDelayMs);
-        dmSent = true;
         try {
-          const dm = await member.send(payload);
+          const dm = await queueDm(() => member.send(payload));
           // Hanya simpan ID pesan: target bisa saja sudah menjawab duluan.
           inviteRepo.updateTargetStatus(inviteId, member.id, inviteRepo.getTarget(inviteId, member.id).status, dm.id);
         } catch (error) {
@@ -221,6 +224,16 @@ async function sendInvites({ guild, channel, inviter, targetIds, mode, timeText,
   return { ok: true, inviteId, results, notMember, recapPosted };
 }
 
+// Dipanggil saat bot ready: bereskan ajakan yang terputus karena restart.
+// Target yang belum sempat di-DM di-mention di channel sebagai gantinya.
+async function recoverInterrupted(client) {
+  for (const inviteId of inviteRepo.getIdsWithoutRecap(Date.now())) {
+    if (sending.has(inviteId)) continue;
+    inviteRepo.closeUnsentTargets(inviteId);
+    await publishRecap(client, inviteId, { ping: true });
+  }
+}
+
 // Ringkasan untuk balasan ephemeral ke pengajak.
 function summarize({ results, recapPosted }) {
   const count = (...statuses) => results.filter((r) => statuses.includes(r.status)).length;
@@ -239,4 +252,13 @@ function summarize({ results, recapPosted }) {
   return parts.join(' ');
 }
 
-module.exports = { sendInvites, summarize, renderRecap, refreshRecap, answerRow, displayName, STATUS, settings };
+module.exports = {
+  sendInvites,
+  summarize,
+  renderRecap,
+  refreshRecap,
+  recoverInterrupted,
+  answerRow,
+  displayName,
+  STATUS,
+};

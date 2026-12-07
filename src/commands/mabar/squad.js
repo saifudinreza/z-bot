@@ -4,7 +4,8 @@ const inviteService = require('../../services/inviteService');
 const { askConfirmation } = require('../../lib/confirm');
 const { paginate, chunkItems } = require('../../lib/paginate');
 const { addModeOption, addTimeOption, addMessageOption, readInviteOptions } = require('../../lib/inviteOptions');
-const { parseUserIds, safeText, mention } = require('../../lib/text');
+const { parseUserIds, mention } = require('../../lib/text');
+const { safeText } = require('../../lib/replies');
 
 const MAX_MEMBERS = 10;
 const PER_PAGE = 5;
