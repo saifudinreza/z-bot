@@ -119,8 +119,10 @@ async function announce(client, schedule) {
   }
 }
 
-async function runDue(client, now = Date.now()) {
+async function runDue(client, now = Date.now(), shouldStop = () => false) {
   for (const schedule of scheduleRepo.listActive()) {
+    // Bot sedang dimatikan: jangan klaim yang baru.
+    if (shouldStop()) break;
     // Diklaim SEBELUM dikirim, supaya tidak terkirim dua kali.
     const date = dueDate(schedule, now);
     if (!date || !scheduleRepo.claimRun(schedule.id, date)) continue;

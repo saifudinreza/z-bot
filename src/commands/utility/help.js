@@ -4,7 +4,6 @@ const CATEGORY_LABELS = {
   utility: '🛠️ Umum',
   member: '👥 Member',
   mabar: '🎮 Mabar',
-  music: '🎵 Musik',
 };
 const FIELD_LIMIT = 1024;
 const COLOR = 0x5865f2;

@@ -14,6 +14,9 @@ const TICK_MS = 30 * 1000;
 
 let timer = null;
 let running = false;
+let stopping = false;
+let current = null;
+let currentSchedule = null;
 
 async function tick(client) {
   // Tick sebelumnya masih mengirim: jangan ditumpuk.
@@ -21,6 +24,8 @@ async function tick(client) {
   running = true;
   try {
     for (const due of inviteRepo.getDueReminders(Date.now())) {
+      // Bot sedang dimatikan: sisanya dikirim setelah hidup lagi.
+      if (stopping) break;
       // Ditandai SEBELUM dikirim, supaya tidak terkirim dua kali.
       // Gagal juga kalau user sudah ganti jawaban sementara antrean berjalan.
       if (!inviteRepo.markReminded(due.invite_id, due.user_id, Date.now())) continue;
@@ -46,19 +51,33 @@ async function tick(client) {
 }
 
 function start(client) {
-  stop();
+  clearInterval(timer);
+  stopping = false;
   // Jadwal mabar dijalankan terpisah, supaya antrean DM pengingat tidak menundanya.
   const run = () => {
-    tick(client).catch((error) => logger.error('Error di penjadwal pengingat', error));
-    scheduleService.runDue(client).catch((error) => logger.error('Error di jadwal mabar', error));
+    current ??= tick(client)
+      .catch((error) => logger.error('Error di penjadwal pengingat', error))
+      .finally(() => {
+        current = null;
+      });
+    currentSchedule ??= scheduleService
+      .runDue(client, Date.now(), () => stopping)
+      .catch((error) => logger.error('Error di jadwal mabar', error))
+      .finally(() => {
+        currentSchedule = null;
+      });
   };
   timer = setInterval(run, TICK_MS);
   run();
 }
 
+// Mengembalikan pengiriman yang sedang jalan. Harus ditunggu sebelum client ditutup,
+// karena pengingat dan jadwalnya sudah ditandai terkirim.
 function stop() {
+  stopping = true;
   clearInterval(timer);
   timer = null;
+  return Promise.all([current, currentSchedule]);
 }
 
 module.exports = { start, stop, tick, REMIND_AFTER_MS };

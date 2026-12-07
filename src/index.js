@@ -1,8 +1,8 @@
 const { Client, Collection } = require('discord.js');
 const config = require('./config');
 const logger = require('./lib/logger');
-const { loadCommands, loadButtons, loadEvents } = require('./lib/loader');
-const { setupPlayer } = require('./music/player');
+const { loadCommands, loadButtons, loadEvents, drainEvents } = require('./lib/loader');
+const { createShutdown, waitAtMost } = require('./lib/shutdown');
 
 const client = new Client({
   intents: config.intents,
@@ -11,7 +11,7 @@ const client = new Client({
 });
 
 // Database dibuka paling awal: kalau gagal, bot harus berhenti, bukan jalan setengah.
-require('./lib/db');
+const db = require('./lib/db');
 
 // Dimuat sebelum handler proses dipasang, supaya error saat startup tetap menghentikan bot.
 client.commands = new Collection(loadCommands().commands.map((c) => [c.data.name, c]));
@@ -31,7 +31,23 @@ process.on('uncaughtException', (error) => {
   client.destroy().catch((destroyError) => logger.error('Gagal menutup client', destroyError));
 });
 
-setupPlayer(client).catch((error) => logger.error('Fitur musik gagal disiapkan', error));
+// Urutan penting: tunggu pekerjaan yang masih jalan, lalu tutup koneksi Discord,
+// database paling akhir. Batas tunggu di bawah batas shutdown (10 detik).
+const shutdown = createShutdown([
+  () =>
+    waitAtMost(
+      Promise.all([
+        require('./services/reminderScheduler').stop(),
+        require('./services/backupScheduler').stop(),
+        drainEvents(),
+      ]),
+      7000,
+    ),
+  () => client.destroy(),
+  () => db.close(),
+]);
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 client.login(config.token).catch(async (error) => {
   logger.error(`Gagal login ke Discord: ${error.message}`);

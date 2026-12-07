@@ -63,6 +63,15 @@ function loadButtons(buttonsDir = path.join(SRC_DIR, 'buttons')) {
   return buttons;
 }
 
+// Handler yang masih jalan, supaya shutdown bisa menunggunya sebelum database ditutup.
+const pending = new Set();
+let draining = false;
+
+function drainEvents() {
+  draining = true;
+  return Promise.allSettled(pending);
+}
+
 function loadEvents(client, eventsDir = path.join(SRC_DIR, 'events')) {
   for (const file of listJsFiles(eventsDir)) {
     const event = safeRequire(file);
@@ -71,15 +80,20 @@ function loadEvents(client, eventsDir = path.join(SRC_DIR, 'events')) {
       continue;
     }
 
-    const listener = async (...args) => {
+    const run = async (args) => {
       try {
         await event.execute(...args);
       } catch (error) {
         logger.error(`Error di event ${event.name}`, error);
       }
     };
+    const listener = (...args) => {
+      if (draining) return;
+      const task = run(args).finally(() => pending.delete(task));
+      pending.add(task);
+    };
     client[event.once ? 'once' : 'on'](event.name, listener);
   }
 }
 
-module.exports = { loadCommands, loadButtons, loadEvents };
+module.exports = { loadCommands, loadButtons, loadEvents, drainEvents };

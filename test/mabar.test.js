@@ -1,5 +1,7 @@
 // Uji logika ajakan, tombol, pengingat, squad, dan lobby tanpa koneksi ke Discord.
 process.env.DB_PATH = ':memory:';
+// Nilai palsu supaya test jalan tanpa .env.
+for (const name of ['DISCORD_TOKEN', 'CLIENT_ID', 'GUILD_ID']) process.env[name] ||= 'test';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

@@ -1,5 +1,7 @@
 // Uji pengaturan server, sambutan, jadwal, dan statistik tanpa koneksi ke Discord.
 process.env.DB_PATH = ':memory:';
+// Nilai palsu supaya test jalan tanpa .env.
+for (const name of ['DISCORD_TOKEN', 'CLIENT_ID', 'GUILD_ID']) process.env[name] ||= 'test';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -193,4 +195,11 @@ test('statistik: gas + lobby berisi minimal dua orang, per periode', () => {
 
   assert.equal(periodStart('minggu', wib('2026-12-13T23:00:00')), wib('2026-12-07T00:00:00'));
   assert.equal(periodStart('bulan', wib('2026-12-01T00:30:00')), wib('2026-12-01T00:00:00'));
+});
+
+test('jadwal tidak diklaim saat bot sedang dimatikan', async () => {
+  const schedule = { guildId: id(1), channelId: id(2), creatorId: id(3), day: 'malam-jumat', time: '20:00', mode: 'Rank', squadId: null, message: null };
+  const scheduleId = scheduleService.create(schedule, wib('2026-12-09T10:00:00'));
+  await scheduleService.runDue({}, wib('2026-12-10T20:01:00'), () => true);
+  assert.equal(scheduleRepo.claimRun(scheduleId, '2026-12-10'), true);
 });

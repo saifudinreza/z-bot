@@ -11,9 +11,9 @@ Issue ini ditulis untuk **junior developer atau AI model yang lebih murah**. Isi
 | 1 | ✅ Sudah dikerjakan: [issue #1](https://github.com/saifudinreza/z-bot/issues/1), [PR #2](https://github.com/saifudinreza/z-bot/pull/2) | P0 | - |
 | 2 | ✅ Sudah dikerjakan: [issue #3](https://github.com/saifudinreza/z-bot/issues/3), [PR #6](https://github.com/saifudinreza/z-bot/pull/6) | P0 | Fase 1 |
 | 3 | ✅ Sudah dikerjakan: [issue #4](https://github.com/saifudinreza/z-bot/issues/4), [PR #7](https://github.com/saifudinreza/z-bot/pull/7) | P0 | Fase 1, 2 (logger) |
-| 4 | ✅ Sudah dikerjakan: [issue #5](https://github.com/saifudinreza/z-bot/issues/5), [PR #8](https://github.com/saifudinreza/z-bot/pull/8) (belum diuji di voice) | P1 | Fase 1 |
+| 4 | ✅ Sudah dikerjakan: [issue #5](https://github.com/saifudinreza/z-bot/issues/5), [PR #8](https://github.com/saifudinreza/z-bot/pull/8) (**dihapus lagi** di [PR #12](https://github.com/saifudinreza/z-bot/pull/12), pakai bot musik terpisah) | P1 | Fase 1 |
 | 5 | [fase-5-deploy-readme.md](fase-5-deploy-readme.md) | - | Fase 1–4 |
-| 6 | [fase-6-asisten-suara.md](fase-6-asisten-suara.md) | P2 | Fase 4, 5 |
+| 6 | ❌ Dibatalkan (asisten suara bergantung pada fitur musik): [issue #9](https://github.com/saifudinreza/z-bot/issues/9), [PR #14](https://github.com/saifudinreza/z-bot/pull/14) | P2 | - |
 | 7 | ✅ Sudah dikerjakan: [issue #11](https://github.com/saifudinreza/z-bot/issues/11), [PR #13](https://github.com/saifudinreza/z-bot/pull/13) (belum diuji di server) | P2 | Fase 3 |
 
 Kerjakan **berurutan**. Jangan mulai fase berikutnya sebelum semua kriteria selesai di fase sekarang terpenuhi dan sudah diuji di server.
@@ -62,12 +62,12 @@ Nama kategori diambil dari nama folder dan dipakai oleh `/help`.
 Setiap file di `src/events/<namaEvent>.js` mengekspor `name` (nama event discord.js), `once` (boolean), dan `execute(...args)`.
 
 ### Command tipis, logika di service
-File command hanya bertugas **membaca input, memanggil fungsi logika, lalu membalas**. Logika bisnis (kirim ajakan, cek hierarki role, kontrol musik) ditaruh di `src/lib/` atau `src/services/`. Alasannya:
+File command hanya bertugas **membaca input, memanggil fungsi logika, lalu membalas**. Logika bisnis (kirim ajakan, cek hierarki role) ditaruh di `src/lib/` atau `src/services/`. Alasannya:
 - Logika yang sama bisa dipanggil dari tombol, command lain, dan nanti **perintah suara (Fase 6)**.
 - Lebih gampang dibaca dan diuji.
 
 ### Konvensi `customId` tombol
-Format: `<fitur>:<aksi>:<data1>:<data2>...`. Contoh: `ajak:jawab:42:gas`, `lobby:ikut:7`, `musik:skip`.
+Format: `<fitur>:<aksi>:<data1>:<data2>...`. Contoh: `ajak:jawab:42:gas`, `lobby:ikut:7`.
 - Maksimal 100 karakter (batas Discord).
 - Tombol yang harus tetap berfungsi setelah bot restart (DM ajakan, lobby) **wajib** menyimpan ID data di `customId` dan datanya di database. Jangan mengandalkan variabel di memori.
 - Tombol konfirmasi yang hanya hidup sebentar (kick/ban, paginasi) boleh memakai collector dengan batas waktu.

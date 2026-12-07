@@ -1,5 +1,7 @@
 # Riset: Spotify dan Kalender (Issue 7.6)
 
+> Catatan: fitur musik (Fase 4) sudah dihapus dari Zare. Bagian Spotify di bawah hanya arsip.
+
 Dicek 7 Desember 2026. Belum ada implementasi, keputusan ada di Reza.
 
 ## Spotify

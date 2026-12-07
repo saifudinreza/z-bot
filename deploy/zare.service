@@ -1,0 +1,43 @@
+# Service systemd untuk Zare. Pasang ke /etc/systemd/system/zare.service (lihat README).
+[Unit]
+Description=Zare, bot Discord
+Wants=network-online.target
+After=network-online.target
+# Jangan menyerah walau gagal berkali-kali (misal internet server mati lama).
+StartLimitIntervalSec=0
+
+[Service]
+User=zare
+Group=zare
+WorkingDirectory=/opt/zare
+ExecStart=/usr/bin/node src/index.js
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=10
+# Lebih lama dari batas shutdown bot (10 detik).
+TimeoutStopSec=15
+
+# Bot hanya boleh menulis ke folder data/.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/zare/data
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+# Jangan tambahkan MemoryDenyWriteExecute: mematikan JIT Node.js.
+
+[Install]
+WantedBy=multi-user.target
