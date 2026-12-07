@@ -17,7 +17,15 @@ loadEvents(client);
 client.on('error', (error) => logger.error('Error dari client Discord', error));
 client.on('warn', (message) => logger.warn(message));
 process.on('unhandledRejection', (error) => logger.error('Unhandled rejection', error));
-process.on('uncaughtException', (error) => logger.error('Uncaught exception', error));
+// Setelah exception tak tertangkap, state bot tidak bisa dipercaya. Keluar supaya
+// process manager (Fase 5) bisa menyalakan ulang.
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught exception, bot dimatikan', error);
+  process.exitCode = 1;
+  // Paksa keluar kalau masih ada yang menahan proses.
+  setTimeout(() => process.exit(1), 2000).unref();
+  client.destroy().catch((destroyError) => logger.error('Gagal menutup client', destroyError));
+});
 
 client.login(config.token).catch(async (error) => {
   logger.error(`Gagal login ke Discord: ${error.message}`);

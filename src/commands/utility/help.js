@@ -8,6 +8,8 @@ const CATEGORY_LABELS = {
 };
 const FIELD_LIMIT = 1024;
 const COLOR = 0x5865f2;
+// Batas Discord 6000 karakter per embed, disisakan sedikit ruang.
+const EMBED_LIMIT = 5900;
 
 const isAdminOnly = (json) => json.default_member_permissions != null;
 
@@ -39,6 +41,17 @@ function chunk(lines) {
   return chunks;
 }
 
+function toFields(byCategory) {
+  const fields = [];
+  for (const [category, lines] of byCategory) {
+    const label = CATEGORY_LABELS[category] ?? category;
+    chunk(lines).forEach((value, i) => fields.push({ name: i === 0 ? label : `${label} (lanjutan)`, value }));
+  }
+  return fields;
+}
+
+const fieldsLength = (fields) => fields.reduce((total, f) => total + f.name.length + f.value.length, 0);
+
 function overviewEmbed(commands) {
   const byCategory = new Map();
   for (const command of commands.values()) {
@@ -47,17 +60,21 @@ function overviewEmbed(commands) {
     byCategory.set(command.category, lines);
   }
 
-  const fields = [];
-  for (const [category, lines] of byCategory) {
-    const label = CATEGORY_LABELS[category] ?? category;
-    chunk(lines).forEach((value, i) => fields.push({ name: i === 0 ? label : `${label} (lanjutan)`, value }));
+  const title = 'Daftar command Zare';
+  const description = '🔒 = khusus admin. Detail: `/help command:<nama>`';
+  let fields = toFields(byCategory);
+
+  // Terlalu panjang untuk satu embed: tampilkan nama command saja.
+  if (fields.length > 25 || title.length + description.length + fieldsLength(fields) > EMBED_LIMIT) {
+    const names = new Map();
+    for (const command of commands.values()) {
+      const lock = isAdminOnly(command.data.toJSON()) ? ' 🔒' : '';
+      names.set(command.category, [...(names.get(command.category) ?? []), `\`/${command.data.name}\`${lock}`]);
+    }
+    fields = toFields(names);
   }
 
-  return new EmbedBuilder()
-    .setColor(COLOR)
-    .setTitle('Daftar command Zare')
-    .setDescription('🔒 = khusus admin. Detail: `/help command:<nama>`')
-    .addFields(fields.slice(0, 25));
+  return new EmbedBuilder().setColor(COLOR).setTitle(title).setDescription(description).addFields(fields);
 }
 
 function optionLines(options = [], prefix = '') {
@@ -101,7 +118,7 @@ module.exports = {
   },
 
   async execute(interaction) {
-    const query = interaction.options.getString('command')?.trim().replace(/^\//, '');
+    const query = interaction.options.getString('command')?.trim().toLowerCase().replace(/^\//, '');
     const flags = MessageFlags.Ephemeral;
 
     if (!query) {
