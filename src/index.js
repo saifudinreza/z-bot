@@ -9,6 +9,9 @@ const client = new Client({
   allowedMentions: { parse: [] },
 });
 
+// Database dibuka paling awal: kalau gagal, bot harus berhenti, bukan jalan setengah.
+require('./lib/db');
+
 // Dimuat sebelum handler proses dipasang, supaya error saat startup tetap menghentikan bot.
 client.commands = new Collection(loadCommands().commands.map((c) => [c.data.name, c]));
 client.buttons = new Collection(loadButtons().map((b) => [b.prefix, b]));
