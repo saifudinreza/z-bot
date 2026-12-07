@@ -2,6 +2,7 @@
   "name": "z-bot",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Zare, bot asisten server Discord untuk mabar",
   "main": "src/index.js",
   "type": "commonjs",
