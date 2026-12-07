@@ -1,9 +1,22 @@
-const { MessageFlags, PermissionFlagsBits, RESTJSONErrorCodes, SlashCommandBuilder, escapeMarkdown } = require('discord.js');
+const { MessageFlags, PermissionFlagsBits, RESTJSONErrorCodes, SlashCommandBuilder } = require('discord.js');
 const { logAction } = require('../../lib/modLog');
 const { auditReason, hasPermission } = require('../../lib/permissions');
-const { refuse, NO_PERMISSION } = require('../../lib/replies');
+const { refuse, safeText, NO_PERMISSION } = require('../../lib/replies');
 
 const ID_PATTERN = /^\d{17,20}$/;
+const CACHE_MS = 30_000;
+const banCache = new Map();
+
+// Autocomplete terpanggil tiap ketikan, jadi daftar ban disimpan sebentar.
+function cachedBans(guild) {
+  let entry = banCache.get(guild.id);
+  if (!entry || Date.now() - entry.at > CACHE_MS) {
+    entry = { at: Date.now(), bans: guild.bans.fetch() };
+    entry.bans.catch(() => banCache.delete(guild.id));
+    banCache.set(guild.id, entry);
+  }
+  return entry.bans;
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -19,7 +32,7 @@ module.exports = {
     if (!hasPermission(interaction, PermissionFlagsBits.BanMembers)) return interaction.respond([]);
 
     const typed = interaction.options.getFocused().toLowerCase();
-    const bans = await interaction.guild.bans.fetch();
+    const bans = await cachedBans(interaction.guild);
     const choices = [...bans.values()]
       .filter(({ user }) => user.id.includes(typed) || user.username.toLowerCase().includes(typed))
       .slice(0, 25)
@@ -36,7 +49,9 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     let user;
     try {
-      user = await interaction.guild.bans.remove(userId, auditReason(interaction.user));
+      // Fetch dulu: bans.remove() hanya mengembalikan user yang kebetulan ada di cache.
+      ({ user } = await interaction.guild.bans.fetch({ user: userId, force: true }));
+      await interaction.guild.bans.remove(userId, auditReason(interaction.user));
     } catch (error) {
       if (error.code === RESTJSONErrorCodes.UnknownBan || error.code === RESTJSONErrorCodes.UnknownUser) {
         return refuse(interaction, "User itu nggak lagi di-ban.");
@@ -44,7 +59,8 @@ module.exports = {
       throw error;
     }
 
+    banCache.delete(interaction.guild.id);
     await logAction(interaction.client, { action: 'unban', executor: interaction.user, target: { id: userId } });
-    await interaction.editReply(`✅ ${user ? escapeMarkdown(user.username) : userId} sudah di-unban.`);
+    await interaction.editReply(`✅ ${safeText(user.username)} sudah di-unban.`);
   },
 };

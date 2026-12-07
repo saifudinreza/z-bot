@@ -1,6 +1,7 @@
 const { Colors, EmbedBuilder } = require('discord.js');
 const config = require('../config');
 const logger = require('./logger');
+const { safeText } = require('./replies');
 
 const ACTIONS = {
   ban: { title: '🔨 Ban', color: Colors.Red },
@@ -35,7 +36,7 @@ async function logAction(client, { action, executor, target, reason, details = [
     const fields = [];
     if (target) fields.push({ name: 'Target', value: `<@${target.id}> (${target.id})` });
     fields.push({ name: 'Oleh', value: `<@${executor.id}>` });
-    fields.push({ name: 'Alasan', value: reason || '-' });
+    fields.push({ name: 'Alasan', value: reason ? safeText(reason) : '-' });
     fields.push(...details);
 
     const embed = new EmbedBuilder()

@@ -1,7 +1,7 @@
-const { PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, time } = require('discord.js');
+const { PermissionFlagsBits, SlashCommandBuilder, time } = require('discord.js');
 const { logAction } = require('../../lib/modLog');
 const { auditReason, checkMemberAction, hasPermission } = require('../../lib/permissions');
-const { refuse, NO_PERMISSION } = require('../../lib/replies');
+const { refuse, safeText, NO_PERMISSION } = require('../../lib/replies');
 
 // Milidetik. 0 = lepas timeout.
 const DURATIONS = [
@@ -52,7 +52,7 @@ module.exports = {
     });
 
     if (!duration) return interaction.editReply(`✅ Timeout ${target} dilepas.`);
-    const reasonText = reason ? ` Alasan: ${escapeMarkdown(reason)}.` : '';
+    const reasonText = reason ? ` Alasan: ${safeText(reason)}.` : '';
     await interaction.editReply(
       `⏱️ ${target} di-timeout ${label}.${reasonText} Selesai ${time(updated.communicationDisabledUntil, 'R')}.`,
     );

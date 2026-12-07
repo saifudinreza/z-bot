@@ -1,7 +1,7 @@
-const { PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown } = require('discord.js');
+const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const { logAction } = require('../../lib/modLog');
 const { auditReason, checkMemberAction, hasPermission } = require('../../lib/permissions');
-const { refuse, NO_PERMISSION } = require('../../lib/replies');
+const { refuse, safeText, NO_PERMISSION } = require('../../lib/replies');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -30,12 +30,12 @@ module.exports = {
       executor: interaction.user,
       target,
       details: [
-        { name: 'Lama', value: oldName ? escapeMarkdown(oldName) : '-' },
-        { name: 'Baru', value: name ? escapeMarkdown(name) : '(direset)' },
+        { name: 'Lama', value: oldName ? safeText(oldName) : '-' },
+        { name: 'Baru', value: name ? safeText(name) : '(direset)' },
       ],
     });
     await interaction.editReply(
-      name ? `✅ Nickname ${target} diganti jadi **${escapeMarkdown(name)}**.` : `✅ Nickname ${target} direset.`,
+      name ? `✅ Nickname ${target} diganti jadi **${safeText(name)}**.` : `✅ Nickname ${target} direset.`,
     );
   },
 };

@@ -1,7 +1,7 @@
-const { EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, escapeMarkdown, time } = require('discord.js');
+const { EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, time } = require('discord.js');
 const { chunkItems, paginate } = require('../../lib/paginate');
 const { hasPermission } = require('../../lib/permissions');
-const { refuse, NO_PERMISSION } = require('../../lib/replies');
+const { refuse, safeText, NO_PERMISSION } = require('../../lib/replies');
 
 const PER_PAGE = 15;
 const COLOR = 0x5865f2;
@@ -28,10 +28,10 @@ function roleList(member) {
 function infoEmbed(user, member) {
   const embed = new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle(escapeMarkdown(member?.displayName ?? user.username))
+    .setTitle(safeText(member?.displayName ?? user.username))
     .setThumbnail((member ?? user).displayAvatarURL({ size: 256 }))
     .addFields(
-      { name: 'Username', value: escapeMarkdown(user.username), inline: true },
+      { name: 'Username', value: safeText(user.username), inline: true },
       { name: 'ID', value: user.id, inline: true },
       { name: 'Akun dibuat', value: time(user.createdAt, 'R'), inline: true },
     );
@@ -39,7 +39,7 @@ function infoEmbed(user, member) {
   if (!member) return embed.setDescription('Sudah nggak ada di server.');
 
   embed.addFields(
-    { name: 'Nickname', value: member.nickname ? escapeMarkdown(member.nickname) : '-', inline: true },
+    { name: 'Nickname', value: member.nickname ? safeText(member.nickname) : '-', inline: true },
     { name: 'Gabung server', value: member.joinedAt ? time(member.joinedAt, 'R') : '-', inline: true },
     { name: 'Role', value: roleList(member) },
   );

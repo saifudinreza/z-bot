@@ -1,4 +1,4 @@
-const { MessageFlags } = require('discord.js');
+const { MessageFlags, escapeMarkdown } = require('discord.js');
 
 // Penolakan yang sudah diperkirakan: balasan ephemeral, bukan error sistem.
 function refuse(interaction, content) {
@@ -8,4 +8,7 @@ function refuse(interaction, content) {
 
 const NO_PERMISSION = 'Kamu nggak punya izin buat itu.';
 
-module.exports = { refuse, NO_PERMISSION };
+// Untuk teks buatan user. escapeMarkdown tidak menutup masked link, jadi `[` di-escape juga.
+const safeText = (text) => escapeMarkdown(text).replaceAll('[', '\\[');
+
+module.exports = { refuse, safeText, NO_PERMISSION };

@@ -1,9 +1,8 @@
-const { escapeMarkdown } = require('discord.js');
 const { askConfirmation } = require('./confirm');
 const logger = require('./logger');
 const { logAction } = require('./modLog');
 const { auditReason, checkMemberAction, fetchMember } = require('./permissions');
-const { refuse, NO_PERMISSION } = require('./replies');
+const { refuse, safeText, NO_PERMISSION } = require('./replies');
 
 const VERBS = {
   kick: { done: 'di-kick', emoji: '👢' },
@@ -40,8 +39,8 @@ async function removeMember(interaction, user, { action, permission, reason, per
   if (first.reason) return refuse(interaction, first.reason);
 
   const { done, emoji } = VERBS[action];
-  const name = `**${escapeMarkdown(user.username)}**`;
-  const reasonText = reason ? escapeMarkdown(reason) : '-';
+  const name = `**${safeText(user.username)}**`;
+  const reasonText = reason ? safeText(reason) : '-';
   const confirmed = await askConfirmation(interaction, `Yakin mau ${action} ${name}? Alasan: ${reasonText}`);
   if (!confirmed) return;
 
@@ -50,16 +49,28 @@ async function removeMember(interaction, user, { action, permission, reason, per
 
   // DM harus sebelum aksi: setelah keluar, tidak ada server bersama lagi.
   let dmFailed = false;
+  let dmSent = false;
   if (second.target) {
     try {
-      await user.send(`Kamu ${done} dari **${escapeMarkdown(interaction.guild.name)}**. Alasan: ${reasonText}`);
+      await user.send(`Kamu ${done} dari **${safeText(interaction.guild.name)}**. Alasan: ${reasonText}`);
+      dmSent = true;
     } catch (error) {
       dmFailed = true;
       logger.debug(`DM ke ${user.id} gagal: ${error.message}`);
     }
   }
 
-  await perform(auditReason(interaction.user, reason));
+  try {
+    await perform(auditReason(interaction.user, reason));
+  } catch (error) {
+    logger.error(`Gagal ${action} ${user.id}`, error);
+    if (dmSent) {
+      await user
+        .send(`Ralat: kamu batal ${done}.`)
+        .catch((dmError) => logger.warn('Gagal mengirim DM ralat', dmError));
+    }
+    return refuse(interaction, `Gagal ${action} ${name}. Cek izin dan posisi role Zare.`);
+  }
 
   await logAction(interaction.client, {
     action,

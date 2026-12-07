@@ -56,6 +56,7 @@ module.exports = {
       executor: interaction.user,
       details: [
         { name: 'Channel', value: `${channel}` },
+        { name: 'Kode', value: invite.code },
         { name: 'Durasi', value: duration },
         { name: 'Batas pakai', value: uses },
       ],

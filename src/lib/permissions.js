@@ -30,7 +30,10 @@ function checkMemberAction(executor, target, action) {
   const rule = ACTION_RULES[action];
   if (!rule) throw new Error(`Aksi tidak dikenal: ${action}`);
   if (!me.permissions.has(rule.permission)) return deny('Zare belum punya izin untuk itu. Cek role Zare.');
-  if (!target[rule.flag]) return deny('Discord nggak ngizinin Zare ngatur dia (mungkin dia admin).');
+  if (action === 'timeout' && target.permissions.has(PermissionFlagsBits.Administrator)) {
+    return deny('Dia punya izin Administrator, jadi nggak bisa di-timeout.');
+  }
+  if (!target[rule.flag]) return deny('Discord nggak ngizinin Zare ngatur dia.');
   return allow;
 }
 
@@ -48,7 +51,9 @@ function checkRoleAction(executor, role) {
 }
 
 // Cek ulang di kode: izin command bisa diubah lewat Server Settings -> Integrations.
-const hasPermission = (interaction, flag) => interaction.memberPermissions?.has(flag) ?? false;
+// Sengaja izin level server. `interaction.memberPermissions` ikut menghitung overwrite channel,
+// jadi "Manage Permissions" di satu channel akan terbaca sebagai ManageRoles.
+const hasPermission = (interaction, flag) => interaction.member?.permissions?.has?.(flag) ?? false;
 
 // Selalu ambil data terbaru. null kalau orangnya tidak ada di server.
 async function fetchMember(guild, userId) {
