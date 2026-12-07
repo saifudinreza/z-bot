@@ -1,6 +1,7 @@
 const { EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, time } = require('discord.js');
 const { chunkItems, paginate } = require('../../lib/paginate');
 const { hasPermission } = require('../../lib/permissions');
+const { statusLabel } = require('../../lib/presence');
 const { refuse, safeText, NO_PERMISSION } = require('../../lib/replies');
 
 const PER_PAGE = 15;
@@ -41,6 +42,7 @@ function infoEmbed(user, member) {
   embed.addFields(
     { name: 'Nickname', value: member.nickname ? safeText(member.nickname) : '-', inline: true },
     { name: 'Gabung server', value: member.joinedAt ? time(member.joinedAt, 'R') : '-', inline: true },
+    { name: 'Status', value: statusLabel(member.presence), inline: true },
     { name: 'Role', value: roleList(member) },
   );
   if (member.isCommunicationDisabled()) {

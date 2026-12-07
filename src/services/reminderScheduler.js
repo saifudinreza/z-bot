@@ -4,6 +4,7 @@ const { RESTJSONErrorCodes } = require('discord.js');
 const inviteRepo = require('../repositories/inviteRepo');
 const dmSettingsRepo = require('../repositories/dmSettingsRepo');
 const inviteService = require('./inviteService');
+const scheduleService = require('./scheduleService');
 const logger = require('../lib/logger');
 const { safeText } = require('../lib/replies');
 const { queueDm } = require('../lib/dmQueue');
@@ -46,7 +47,11 @@ async function tick(client) {
 
 function start(client) {
   stop();
-  const run = () => tick(client).catch((error) => logger.error('Error di penjadwal pengingat', error));
+  // Jadwal mabar dijalankan terpisah, supaya antrean DM pengingat tidak menundanya.
+  const run = () => {
+    tick(client).catch((error) => logger.error('Error di penjadwal pengingat', error));
+    scheduleService.runDue(client).catch((error) => logger.error('Error di jadwal mabar', error));
+  };
   timer = setInterval(run, TICK_MS);
   run();
 }
