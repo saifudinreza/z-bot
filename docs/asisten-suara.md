@@ -44,5 +44,5 @@ Moderasi (kick, ban, timeout, role) tidak bisa lewat suara.
 
 ## Batasan
 
-- Zare membatasi 60 menit audio per hari. Free tier Groq juga punya batas sendiri (cek di console Groq); kalau terlampaui, ucapan diabaikan dan warning masuk log.
+- Zare membatasi 60 menit audio per hari. Free tier Groq juga punya batas sendiri (cek di console Groq); kalau terlampaui, ucapan diabaikan, Zare memberi tahu di chat (maksimal sekali per menit), dan warning masuk log.
 - Penerima audio bergantung pada detail internal `@discordjs/voice` dan `discord-voip`. Uji ulang setelah upgrade salah satunya.

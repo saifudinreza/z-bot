@@ -253,3 +253,50 @@ test('sesi: kuota harian habis mematikan mode dengar', async (t) => {
   assert.match(sent.at(-1), /Kuota suara hari ini habis/);
   await assert.rejects(session.start({ channel, apiKey: 'k' }), /Kuota/);
 });
+
+test('error koneksi voice tidak menjatuhkan bot', () => {
+  const { connection } = fakeConnection();
+  attachReceiver(connection);
+  assert.doesNotThrow(() => connection.emit('error', new Error('jaringan putus')));
+});
+
+test('sesi: rate limit diberitahukan sekali dan tidak memotong kuota', async (t) => {
+  const { channel, sent } = fakeGuild('g5');
+  voiceRepo.getUsage = () => ({ seconds: 0, requests: 0 });
+  const added = t.mock.method(voiceRepo, 'addUsage', () => {});
+  await session.start({ channel, apiKey: 'k' });
+  t.after(() => session.stop('g5'));
+  t.mock.method(stt, 'transcribe', async () => {
+    throw Object.assign(new Error('429'), { status: 429 });
+  });
+
+  await session.processUtterance(session.sessions.get('g5'), utterance);
+  await session.processUtterance(session.sessions.get('g5'), utterance);
+  assert.equal(sent.filter((s) => /kena batas/.test(s)).length, 1);
+  assert.equal(added.mock.callCount(), 0);
+});
+
+test('sesi: perintah dijalankan sesuai urutan ucapan, pemberitahuan gabung sekali', async (t) => {
+  const { guild, channel, sent } = fakeGuild('g6');
+  await session.start({ channel, apiKey: 'k' });
+  t.after(() => session.stop('g6'));
+
+  const replies = [];
+  t.mock.method(stt, 'transcribe', () => new Promise((resolve) => replies.push(resolve)));
+  const current = session.sessions.get('g6');
+  const first = session.processUtterance(current, utterance);
+  const second = session.processUtterance(current, utterance);
+  replies[1]({ text: 'zare lanjut' });
+  replies[0]({ text: 'zare jeda' });
+  await Promise.all([first, second]);
+  const heard = sent.filter((s) => s.startsWith('🎤'));
+  assert.match(heard[0], /zare jeda/);
+  assert.match(heard[1], /zare lanjut/);
+
+  const client = { user: { id: 'bot' } };
+  const join = () =>
+    session.handleVoiceState({ channelId: null }, { id: '7', channelId: 'voice1', guild, client, member: { user: { bot: false } } });
+  join();
+  join();
+  assert.equal(sent.filter((s) => s.startsWith('🔴 Info')).length, 1);
+});

@@ -22,6 +22,8 @@ function attachReceiver(connection) {
 
   const receiver = new VoiceReceiver(connection);
   receivers.set(connection, receiver);
+  // Tanpa listener, error jaringan voice jadi uncaughtException dan seluruh bot mati.
+  connection.on('error', (error) => logger.warn('Error koneksi voice', error));
 
   let networking;
   let ws;

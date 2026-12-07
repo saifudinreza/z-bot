@@ -16,6 +16,7 @@ const DAILY_LIMIT_SECONDS = 60 * 60;
 const MAX_PARALLEL = 2;
 const MAX_PENDING = 4;
 const UNKNOWN_COOLDOWN_MS = 30 * 1000;
+const RATE_NOTICE_COOLDOWN_MS = 60 * 1000;
 
 const ANNOUNCEMENT = [
   '🔴 **Zare sedang mendengarkan** di channel ini. Bilang "Zare, ..." untuk memberi perintah.',
@@ -80,7 +81,7 @@ async function start({ channel, apiKey }) {
   if (sessions.has(guild.id)) throw new UserError('Aku udah mendengarkan dari tadi.');
   if (!quotaLeft()) throw new UserError('Kuota suara hari ini habis. Coba lagi besok.');
 
-  const session = { guild, channel, apiKey, pending: [], active: 0, unknownAt: new Map() };
+  const session = { guild, channel, apiKey, pending: [], active: 0, unknownAt: new Map(), notified: new Set() };
   // Dipesan dulu supaya dua /dengar on bersamaan tidak jalan dobel.
   sessions.set(guild.id, session);
   try {
@@ -160,17 +161,51 @@ async function processUtterance(session, { userId, pcm, seconds }) {
     return;
   }
 
+  // Transkrip boleh paralel, tapi perintah dijalankan sesuai urutan diucapkan.
+  const previous = session.turn ?? Promise.resolve();
+  let release;
+  session.turn = new Promise((resolve) => {
+    release = resolve;
+  });
+  try {
+    const text = await transcribeCounted(session, pcm, seconds);
+    const command = parseIntent(text);
+    // Bukan untuk Zare: dibuang begitu saja, tidak dicatat di mana pun.
+    if (!command) return;
+    await previous;
+    if (!stillOn() || !canHear(session, userId)) return;
+    await execute(session, userId, text, command);
+  } finally {
+    previous.then(release);
+  }
+}
+
+function recordUsage(seconds) {
   const day = today();
   voiceRepo.addUsage(day, seconds);
   const usage = voiceRepo.getUsage(day);
   logger.info(`STT hari ini: ${Math.round(usage.seconds)} detik audio, ${usage.requests} request`);
+}
 
-  const { text } = await stt.transcribe(toWav(pcm), { apiKey: session.apiKey });
-  const command = parseIntent(text);
-  // Bukan untuk Zare: dibuang begitu saja, tidak dicatat di mana pun.
-  if (!command || !stillOn() || !canHear(session, userId)) return;
-
-  await execute(session, userId, text, command);
+// Request yang ditolak karena rate limit tidak memotong kuota, dan orang di channel diberi
+// tahu supaya perintah yang hilang tidak terasa seperti bot rusak.
+async function transcribeCounted(session, pcm, seconds) {
+  try {
+    const { text } = await stt.transcribe(toWav(pcm), { apiKey: session.apiKey });
+    recordUsage(seconds);
+    return text;
+  } catch (error) {
+    if (error.status !== 429) {
+      recordUsage(seconds);
+      throw error;
+    }
+    logger.warn('STT kena rate limit');
+    if (Date.now() - (session.rateNoticeAt ?? 0) >= RATE_NOTICE_COOLDOWN_MS) {
+      session.rateNoticeAt = Date.now();
+      await trySay(session.channel, '⏳ Layanan transkrip lagi kena batas. Ulangi perintahnya sebentar lagi ya.');
+    }
+    return '';
+  }
 }
 
 async function execute(session, userId, text, command) {
@@ -206,7 +241,9 @@ function handleVoiceState(oldState, newState) {
   if (newState.id === newState.client.user.id) {
     // Dipindah atau diputus: orang di channel baru belum diberi tahu, jadi matikan.
     if (newState.channelId !== session.channel.id) stop(newState.guild.id, 'Aku keluar dari voice channel ini.');
-  } else if (newState.channelId === session.channel.id && !newState.member?.user.bot) {
+  } else if (newState.channelId === session.channel.id && !newState.member?.user.bot && !session.notified.has(newState.id)) {
+    // Keluar-masuk berulang tidak boleh membanjiri chat.
+    session.notified.add(newState.id);
     trySay(
       session.channel,
       '🔴 Info: Zare sedang mendengarkan di channel ini (ucapan ditranskrip oleh Groq). Nggak mau? `/dengar abaikan-aku`.',

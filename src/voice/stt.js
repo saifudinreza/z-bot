@@ -25,7 +25,9 @@ async function transcribe(wav, { apiKey, fetchImpl = fetch } = {}) {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   // Isi balasan error tidak ikut dicatat, cukup statusnya.
-  if (!response.ok) throw new Error(`STT menjawab HTTP ${response.status}`);
+  if (!response.ok) {
+    throw Object.assign(new Error(`STT menjawab HTTP ${response.status}`), { status: response.status });
+  }
 
   const { text = '', segments = [] } = await response.json();
   const silent = segments.length > 0 && segments.every((s) => s.no_speech_prob > NO_SPEECH_LIMIT);
