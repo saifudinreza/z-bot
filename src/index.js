@@ -2,6 +2,7 @@ const { Client, Collection } = require('discord.js');
 const config = require('./config');
 const logger = require('./lib/logger');
 const { loadCommands, loadButtons, loadEvents } = require('./lib/loader');
+const { setupPlayer } = require('./music/player');
 
 const client = new Client({
   intents: config.intents,
@@ -26,6 +27,8 @@ process.on('uncaughtException', (error) => {
   setTimeout(() => process.exit(1), 2000).unref();
   client.destroy().catch((destroyError) => logger.error('Gagal menutup client', destroyError));
 });
+
+setupPlayer(client).catch((error) => logger.error('Fitur musik gagal disiapkan', error));
 
 client.login(config.token).catch(async (error) => {
   logger.error(`Gagal login ke Discord: ${error.message}`);

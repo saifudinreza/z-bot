@@ -1,5 +1,6 @@
 const { Events, MessageFlags } = require('discord.js');
 const logger = require('../lib/logger');
+const { UserError } = require('../lib/userError');
 
 const ERROR_MESSAGE = 'Waduh, ada yang error. Coba lagi bentar ya.';
 
@@ -18,6 +19,7 @@ async function run(interaction, label, handler) {
   try {
     await handler.execute(interaction);
   } catch (error) {
+    if (error instanceof UserError) return replyError(interaction, error.message);
     logger.error(`Error di ${label} (user ${interaction.user.id})`, error);
     await replyError(interaction);
   }
