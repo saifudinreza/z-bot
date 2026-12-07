@@ -10,7 +10,7 @@ Issue ini ditulis untuk **junior developer atau AI model yang lebih murah**. Isi
 |---|---|---|---|
 | 1 | ✅ Sudah dikerjakan: [issue #1](https://github.com/saifudinreza/z-bot/issues/1), [PR #2](https://github.com/saifudinreza/z-bot/pull/2) | P0 | - |
 | 2 | ✅ Sudah dikerjakan: [issue #3](https://github.com/saifudinreza/z-bot/issues/3), [PR #6](https://github.com/saifudinreza/z-bot/pull/6) | P0 | Fase 1 |
-| 3 | [fase-3-ajak-mabar.md](fase-3-ajak-mabar.md) | P0 | Fase 1, 2 (logger) |
+| 3 | ✅ Sudah dikerjakan: [issue #4](https://github.com/saifudinreza/z-bot/issues/4), [PR #7](https://github.com/saifudinreza/z-bot/pull/7) | P0 | Fase 1, 2 (logger) |
 | 4 | [fase-4-musik.md](fase-4-musik.md) | P1 | Fase 1 |
 | 5 | [fase-5-deploy-readme.md](fase-5-deploy-readme.md) | - | Fase 1–4 |
 | 6 | [fase-6-asisten-suara.md](fase-6-asisten-suara.md) | P2 | Fase 4, 5 |
