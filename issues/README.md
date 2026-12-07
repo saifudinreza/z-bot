@@ -13,7 +13,7 @@ Issue ini ditulis untuk **junior developer atau AI model yang lebih murah**. Isi
 | 3 | ✅ Sudah dikerjakan: [issue #4](https://github.com/saifudinreza/z-bot/issues/4), [PR #7](https://github.com/saifudinreza/z-bot/pull/7) | P0 | Fase 1, 2 (logger) |
 | 4 | ✅ Sudah dikerjakan: [issue #5](https://github.com/saifudinreza/z-bot/issues/5), [PR #8](https://github.com/saifudinreza/z-bot/pull/8) (**dihapus lagi** di [PR #12](https://github.com/saifudinreza/z-bot/pull/12), pakai bot musik terpisah) | P1 | Fase 1 |
 | 5 | [fase-5-deploy-readme.md](fase-5-deploy-readme.md) | - | Fase 1–4 |
-| 6 | [fase-6-asisten-suara.md](fase-6-asisten-suara.md) | P2 | Fase 4 (sudah dihapus, perlu diputuskan ulang), 5 |
+| 6 | ❌ Dibatalkan (asisten suara bergantung pada fitur musik): [issue #9](https://github.com/saifudinreza/z-bot/issues/9), [PR #14](https://github.com/saifudinreza/z-bot/pull/14) | P2 | - |
 | 7 | ✅ Sudah dikerjakan: [issue #11](https://github.com/saifudinreza/z-bot/issues/11), [PR #13](https://github.com/saifudinreza/z-bot/pull/13) (belum diuji di server) | P2 | Fase 3 |
 
 Kerjakan **berurutan**. Jangan mulai fase berikutnya sebelum semua kriteria selesai di fase sekarang terpenuhi dan sudah diuji di server.
