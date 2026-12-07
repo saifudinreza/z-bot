@@ -35,6 +35,11 @@ function canJoin(member) {
   return OK;
 }
 
+// Untuk /leave: selama ada lagu, hanya yang satu channel. Kalau Zare nganggur, siapa saja boleh.
+function canLeave(member) {
+  return getPlayer()?.nodes.get(member.guild.id)?.currentTrack ? sameChannel(member) : OK;
+}
+
 // Untuk command kontrol dan tombol musik.
 function canControl(member) {
   if (!getPlayer()?.nodes.get(member.guild.id)?.currentTrack) return deny('Nggak ada lagu yang lagi diputar.');
@@ -45,4 +50,4 @@ function assertAllowed({ ok, reason }) {
   if (!ok) throw new UserError(reason);
 }
 
-module.exports = { canJoin, canControl, assertAllowed };
+module.exports = { canJoin, canControl, canLeave, assertAllowed };

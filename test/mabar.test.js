@@ -94,7 +94,7 @@ test('semua command dan tombol termuat', () => {
     assert.ok(commands.find((c) => c.data.name === name).data.toJSON());
   }
   const prefixes = loadButtons().map((b) => b.prefix);
-  assert.ok(prefixes.includes('ajak') && prefixes.includes('lobby'));
+  for (const prefix of ['ajak', 'lobby']) assert.ok(prefixes.includes(prefix), prefix);
 });
 
 test('mention diparse, role dan channel diabaikan, link tersamar dinetralkan', () => {
