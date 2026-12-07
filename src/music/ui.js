@@ -1,6 +1,7 @@
 // Pembuat teks, embed, dan tombol musik.
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, escapeMarkdown } = require('discord.js');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 const { chunkItems } = require('../lib/paginate');
+const { safeText } = require('../lib/replies');
 
 const COLOR = 0x5865f2;
 const PER_PAGE = 10;
@@ -9,7 +10,7 @@ const LOOP_LABELS = { off: 'Off', track: 'Lagu', queue: 'Antrean' };
 // Judul lagu berasal dari orang lain: dipotong dan di-escape supaya tidak jadi markdown atau link.
 function cleanText(text, max = 100) {
   const raw = String(text || '-').replace(/\[/g, '(').replace(/\]/g, ')');
-  return escapeMarkdown(raw.length > max ? `${raw.slice(0, max - 1)}…` : raw, { maskedLink: true });
+  return safeText(raw.length > max ? `${raw.slice(0, max - 1)}…` : raw);
 }
 
 const trackLine = (track) => `**${cleanText(track.title)}** - ${cleanText(track.author, 60)}`;
