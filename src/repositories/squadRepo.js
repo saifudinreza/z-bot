@@ -5,6 +5,7 @@ const insertSquad = db.prepare('INSERT INTO squads (guild_id, owner_id, name, cr
 const insertMember = db.prepare('INSERT OR IGNORE INTO squad_members (squad_id, user_id) VALUES (?, ?)');
 const deleteMembers = db.prepare('DELETE FROM squad_members WHERE squad_id = ?');
 const deleteSquad = db.prepare('DELETE FROM squads WHERE id = ?');
+const selectName = db.prepare('SELECT name FROM squads WHERE id = ?');
 const selectByName = db.prepare('SELECT * FROM squads WHERE guild_id = ? AND owner_id = ? AND name = ?');
 const selectByOwner = db.prepare('SELECT * FROM squads WHERE guild_id = ? AND owner_id = ? ORDER BY name');
 const selectMembers = db.prepare('SELECT user_id FROM squad_members WHERE squad_id = ? ORDER BY rowid');
@@ -32,6 +33,8 @@ const create = db.transaction((guildId, ownerId, name, userIds) => {
 module.exports = {
   create,
   setMembers,
+  listMembers,
+  getName: (squadId) => selectName.get(squadId)?.name ?? '-',
   findByName: (guildId, ownerId, name) => withMembers(selectByName.get(guildId, ownerId, name)),
   listByOwner: (guildId, ownerId) => selectByOwner.all(guildId, ownerId).map(withMembers),
   delete: (squadId) => {

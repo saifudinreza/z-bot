@@ -4,6 +4,7 @@ const { RESTJSONErrorCodes } = require('discord.js');
 const inviteRepo = require('../repositories/inviteRepo');
 const dmSettingsRepo = require('../repositories/dmSettingsRepo');
 const inviteService = require('./inviteService');
+const scheduleService = require('./scheduleService');
 const logger = require('../lib/logger');
 const { safeText } = require('../lib/replies');
 const { queueDm } = require('../lib/dmQueue');
@@ -15,6 +16,7 @@ let timer = null;
 let running = false;
 let stopping = false;
 let current = null;
+let currentSchedule = null;
 
 async function tick(client) {
   // Tick sebelumnya masih mengirim: jangan ditumpuk.
@@ -51,12 +53,18 @@ async function tick(client) {
 function start(client) {
   clearInterval(timer);
   stopping = false;
+  // Jadwal mabar dijalankan terpisah, supaya antrean DM pengingat tidak menundanya.
   const run = () => {
-    if (current) return;
-    current = tick(client)
+    current ??= tick(client)
       .catch((error) => logger.error('Error di penjadwal pengingat', error))
       .finally(() => {
         current = null;
+      });
+    currentSchedule ??= scheduleService
+      .runDue(client, Date.now(), () => stopping)
+      .catch((error) => logger.error('Error di jadwal mabar', error))
+      .finally(() => {
+        currentSchedule = null;
       });
   };
   timer = setInterval(run, TICK_MS);
@@ -64,12 +72,12 @@ function start(client) {
 }
 
 // Mengembalikan pengiriman yang sedang jalan. Harus ditunggu sebelum client ditutup,
-// karena pengingatnya sudah ditandai terkirim.
+// karena pengingat dan jadwalnya sudah ditandai terkirim.
 function stop() {
   stopping = true;
   clearInterval(timer);
   timer = null;
-  return current;
+  return Promise.all([current, currentSchedule]);
 }
 
 module.exports = { start, stop, tick, REMIND_AFTER_MS };

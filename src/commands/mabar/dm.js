@@ -17,7 +17,7 @@ module.exports = {
     if (sub === 'off') {
       dmSettingsRepo.setDmEnabled(userId, false);
       content =
-        'Oke, kamu nggak akan dapat DM ajakan dari Zare lagi. Kalau ada yang ngajak, kamu di-mention di channel aja.';
+        'Oke, kamu nggak akan dapat DM ajakan dari Zare lagi. Kalau ada yang ngajak, kamu di-mention di channel aja. Jadwal mabar rutin juga nggak akan mention kamu.';
     } else if (sub === 'on') {
       dmSettingsRepo.setDmEnabled(userId, true);
       content = 'Siap, DM ajakan aktif lagi.';
