@@ -3,6 +3,7 @@ const { Player, QueueRepeatMode } = require('discord-player');
 const { SoundCloudExtractor } = require('@discord-player/extractor');
 const logger = require('../lib/logger');
 const { cleanText, nowPlayingMessage } = require('./ui');
+const { attachReceiver } = require('../voice/receiver');
 
 let player = null;
 
@@ -40,6 +41,9 @@ function restoreLoop(queue) {
 }
 
 function registerEvents(events) {
+  // Dipasang sejak awal koneksi supaya /dengar tahu suara siapa yang masuk.
+  events.on('connection', (queue) => attachReceiver(queue.dispatcher.voiceConnection));
+
   events.on('playerStart', (queue, track) => {
     restoreLoop(queue);
     replaceNowPlaying(queue.guild.id, () => queue.metadata?.channel?.send(nowPlayingMessage(track)));

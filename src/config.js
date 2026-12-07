@@ -19,6 +19,8 @@ module.exports = {
   clientId: process.env.CLIENT_ID.trim(),
   guildId: process.env.GUILD_ID.trim(),
   logChannelId: process.env.LOG_CHANNEL_ID?.trim() || null,
+  // Opsional: tanpa ini /dengar dinonaktifkan.
+  sttApiKey: process.env.STT_API_KEY?.trim() || null,
   // Tambah intent hanya di fase yang membutuhkannya.
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildVoiceStates],
 };

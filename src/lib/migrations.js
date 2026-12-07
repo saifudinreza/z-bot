@@ -74,4 +74,18 @@ module.exports = [
     PRIMARY KEY (lobby_id, user_id)
   );
   `,
+  `
+  -- Member yang menolak suaranya diproses.
+  CREATE TABLE voice_ignored (
+    user_id    TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL
+  );
+
+  -- Pemakaian speech-to-text per hari (WIB). Hanya angka.
+  CREATE TABLE voice_usage (
+    day      TEXT PRIMARY KEY,
+    seconds  REAL NOT NULL,
+    requests INTEGER NOT NULL
+  );
+  `,
 ];

@@ -5,6 +5,7 @@ const CATEGORY_LABELS = {
   member: '👥 Member',
   mabar: '🎮 Mabar',
   music: '🎵 Musik',
+  voice: '🎤 Suara',
 };
 const FIELD_LIMIT = 1024;
 const COLOR = 0x5865f2;
