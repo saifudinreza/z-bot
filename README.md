@@ -13,11 +13,13 @@ Dibuat untuk satu server pribadi, bukan bot publik.
 | `/ajak teman:@Budi @Andi mode:Rank jam:20.00` | DM ajakan dengan tombol **Gas**, **Nanti**, **Nggak bisa**. Jawabannya direkap di channel. |
 | `/squad simpan` · `ajak` · `list` · `hapus` | Simpan teman langganan, ajak sekaligus |
 | `/lobby mode:Rank slot:5` | Pengumuman lobby dengan tombol **Ikut** |
-| `/dm on` · `off` · `status` | Atur mau terima DM ajakan atau tidak |
+| `/dm on` · `off` · `status` | Atur mau terima DM ajakan atau tidak. `off` juga menghentikan mention dari jadwal rutin. |
+| `/jadwal tambah` · `list` · `hapus` | Pengumuman mabar rutin tiap malam Jumat, Sabtu, atau Minggu (maksimal 3 per orang) |
+| `/stats top` · `aku` | Siapa paling rajin mabar, dan statistikmu |
 
 Pilihan **Nanti** diingatkan 15 menit kemudian. Anti-spam: maksimal 10 orang per ajakan, 20 orang per 10 menit per pengajak, dan satu orang tidak bisa diajak lagi dalam 10 menit.
 
-### 👥 Member (🔒 khusus admin, kecuali `/member info`)
+### 👥 Member (🔒 khusus admin, kecuali `/member info` dan `/online`)
 
 | Command | Fungsi |
 |---|---|
@@ -27,12 +29,13 @@ Pilihan **Nanti** diingatkan 15 menit kemudian. Anti-spam: maksimal 10 orang per
 | `/timeout` | Bisukan sementara |
 | `/kick`, `/ban`, `/unban` | Keluarkan atau buka ban (kick dan ban pakai konfirmasi) |
 | `/invite` | Buat link undangan |
+| `/online` | Siapa yang lagi online (bisa dipakai semua orang) |
 
 Aksi moderasi dicatat di channel log.
 
 ### 🛠️ Umum
 
-`/ping` (cek bot hidup) dan `/help` (daftar command).
+`/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar).
 
 > Zare tidak punya fitur musik. Untuk musik, pakai bot musik terpisah.
 
@@ -57,7 +60,7 @@ Aksi moderasi dicatat di channel log.
 2. Di halaman **General Information**, salin **Application ID** (ini `CLIENT_ID`).
 3. Di halaman **Bot**:
    - Klik **Reset Token**, lalu salin tokennya (ini `DISCORD_TOKEN`). Token = kata sandi bot, jangan dibagikan.
-   - Nyalakan **Server Members Intent**.
+   - Nyalakan **Server Members Intent** dan **Presence Intent**.
 4. Undang bot dengan URL berikut (ganti `CLIENT_ID`):
 
    ```
@@ -249,7 +252,7 @@ sudo systemctl start zare
 | "Missing Permissions" | Cek izin role Zare, dan pastikan posisinya di atas role target |
 | Bot langsung mati: `... belum diisi di .env` | Isi variabel yang disebut |
 | Login gagal | Token salah atau sudah di-reset |
-| Error "disallowed intents" | Nyalakan **Server Members Intent** di Developer Portal |
+| Error "disallowed intents" | Nyalakan **Server Members Intent** dan **Presence Intent** di Developer Portal |
 | DM ajakan tidak sampai | Orangnya menutup DM atau `/dm off`. Zare me-mention dia di channel sebagai gantinya. |
 | Service tidak jalan | `journalctl -u zare -n 50` |
 
