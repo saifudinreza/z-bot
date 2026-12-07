@@ -32,6 +32,7 @@ const create = db.transaction((guildId, ownerId, name, userIds) => {
 module.exports = {
   create,
   setMembers,
+  listMembers,
   findByName: (guildId, ownerId, name) => withMembers(selectByName.get(guildId, ownerId, name)),
   listByOwner: (guildId, ownerId) => selectByOwner.all(guildId, ownerId).map(withMembers),
   delete: (squadId) => {

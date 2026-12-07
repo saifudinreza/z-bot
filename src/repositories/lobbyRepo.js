@@ -10,6 +10,7 @@ const insertMember = db.prepare('INSERT INTO lobby_members (lobby_id, user_id, j
 const deleteMember = db.prepare('DELETE FROM lobby_members WHERE lobby_id = ? AND user_id = ?');
 const selectLobby = db.prepare('SELECT * FROM lobbies WHERE id = ?');
 const selectMembers = db.prepare('SELECT user_id FROM lobby_members WHERE lobby_id = ? ORDER BY joined_at, rowid');
+const deleteLobby = db.prepare('DELETE FROM lobbies WHERE id = ?');
 const updateStatus = db.prepare('UPDATE lobbies SET status = ? WHERE id = ?');
 const updateMessageId = db.prepare('UPDATE lobbies SET message_id = ? WHERE id = ?');
 const updateNotified = db.prepare(`
@@ -56,6 +57,9 @@ module.exports = {
   listMembers,
   isClosed,
   get: (lobbyId) => selectLobby.get(lobbyId),
+  delete: (lobbyId) => {
+    deleteLobby.run(lobbyId);
+  },
   setStatus: (lobbyId, status) => {
     updateStatus.run(status, lobbyId);
   },
