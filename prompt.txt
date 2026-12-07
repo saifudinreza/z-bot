@@ -1,0 +1,2 @@
+kerjakan issue fase 1 dengan urutan pengerjaannya seperti ini :
+1. buatkan github issuenya dulu untuk fase ini 
