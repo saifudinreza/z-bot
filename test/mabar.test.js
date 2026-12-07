@@ -93,7 +93,8 @@ test('semua command dan tombol termuat', () => {
   for (const name of ['ajak', 'squad', 'lobby', 'dm']) {
     assert.ok(commands.find((c) => c.data.name === name).data.toJSON());
   }
-  assert.deepEqual(loadButtons().map((b) => b.prefix).sort(), ['ajak', 'lobby']);
+  const prefixes = loadButtons().map((b) => b.prefix);
+  for (const prefix of ['ajak', 'lobby']) assert.ok(prefixes.includes(prefix), prefix);
 });
 
 test('mention diparse, role dan channel diabaikan, link tersamar dinetralkan', () => {

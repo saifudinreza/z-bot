@@ -22,7 +22,7 @@ Spotify tidak memberi audio ke bot. Yang bisa dilakukan hanya membaca info lagu 
 | C. Tampilkan lagu yang sedang didengar member | Kecil | Gratis | Lewat Presence (sudah aktif di 7.5), tanpa API Spotify. Hanya jika member menampilkan aktivitas Spotify |
 | D. Tidak diintegrasikan | - | - | `/play` pakai judul lagu seperti sekarang |
 
-**Rekomendasi:** C kalau yang dicari "lagi dengerin apa". Kalau yang dicari memutar link, coba A dulu setelah Fase 4 masuk. Lewati B.
+**Rekomendasi:** C kalau yang dicari "lagi dengerin apa". Kalau yang dicari memutar link, coba A dulu. Lewati B.
 
 ## Kalender
 

@@ -21,5 +21,10 @@ module.exports = {
   logChannelId: process.env.LOG_CHANNEL_ID?.trim() || null,
   // Tambah intent hanya di fase yang membutuhkannya.
   // GuildMembers dan GuildPresences privileged: harus dinyalakan juga di Developer Portal.
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences],
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildPresences,
+    GatewayIntentBits.GuildVoiceStates,
+  ],
 };
