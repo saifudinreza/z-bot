@@ -23,7 +23,10 @@ async function backupIfMissing({ dir = BACKUP_DIR, now = new Date() } = {}) {
   fs.mkdirSync(dir, { recursive: true });
   // Ditulis ke file sementara dulu: backup yang terputus tidak boleh dianggap backup hari ini.
   const temp = `${file}.tmp`;
-  fs.rmSync(temp, { force: true });
+  // Buang sisa backup terputus, termasuk dari hari lain.
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.db.tmp'))) {
+    fs.rmSync(path.join(dir, name), { force: true });
+  }
   // API backup SQLite, bukan salin file: aman walau database sedang dipakai.
   await db.backup(temp);
   fs.renameSync(temp, file);

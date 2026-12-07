@@ -1,8 +1,8 @@
 const { Client, Collection } = require('discord.js');
 const config = require('./config');
 const logger = require('./lib/logger');
-const { loadCommands, loadButtons, loadEvents } = require('./lib/loader');
-const { createShutdown } = require('./lib/shutdown');
+const { loadCommands, loadButtons, loadEvents, drainEvents } = require('./lib/loader');
+const { createShutdown, waitAtMost } = require('./lib/shutdown');
 
 const client = new Client({
   intents: config.intents,
@@ -31,10 +31,18 @@ process.on('uncaughtException', (error) => {
   client.destroy().catch((destroyError) => logger.error('Gagal menutup client', destroyError));
 });
 
-// Urutan penting: penjadwal dulu, lalu koneksi Discord, database paling akhir.
+// Urutan penting: tunggu pekerjaan yang masih jalan, lalu tutup koneksi Discord,
+// database paling akhir. Batas tunggu di bawah batas shutdown (10 detik).
 const shutdown = createShutdown([
-  () => require('./services/reminderScheduler').stop(),
-  () => require('./services/backupScheduler').stop(),
+  () =>
+    waitAtMost(
+      Promise.all([
+        require('./services/reminderScheduler').stop(),
+        require('./services/backupScheduler').stop(),
+        drainEvents(),
+      ]),
+      7000,
+    ),
   () => client.destroy(),
   () => db.close(),
 ]);

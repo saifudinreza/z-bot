@@ -91,6 +91,8 @@ Perintah lain: `npm run dev` (restart otomatis saat file berubah) dan `npm test`
 
 Untuk memunculkan menu **Copy ID**, nyalakan **User Settings → Advanced → Developer Mode**.
 
+`.env.example` sudah berisi `CLIENT_ID` milik pemilik repo. Kalau pakai bot sendiri, ganti dengan punyamu.
+
 Jangan pernah commit `.env`. Kalau token bocor, langsung **Reset Token**.
 
 ## Struktur folder
@@ -167,6 +169,7 @@ sudo install -d -o zare -g zare /opt/zare
 sudo -u zare -H git clone https://github.com/saifudinreza/z-bot.git /opt/zare
 cd /opt/zare
 sudo -u zare -H npm ci --omit=dev
+sudo chmod 700 /opt/zare/data   # database hanya bisa dibaca user zare
 ```
 
 Buat `.env` **langsung di server** (jangan kirim lewat chat atau commit):
@@ -207,10 +210,11 @@ sudo systemctl restart systemd-journald
 
 ```bash
 cd /opt/zare
+sudo systemctl stop zare
 sudo -u zare -H git pull
 sudo -u zare -H npm ci --omit=dev
 sudo -u zare -H npm run deploy   # hanya kalau definisi command berubah
-sudo systemctl restart zare
+sudo systemctl start zare
 ```
 
 Kalau `deploy/zare.service` berubah, salin ulang dan jalankan `sudo systemctl daemon-reload`.
@@ -223,13 +227,15 @@ Bot membuat satu backup per hari di `data/backups/zare-YYYY-MM-DD.db` (tanggal W
 
 Backup ini ada di disk yang sama, jadi sesekali salin ke komputer lain.
 
-Memulihkan backup di server:
+Memulihkan backup di server (lihat daftarnya dengan `sudo ls /opt/zare/data/backups`):
 
 ```bash
 cd /opt/zare
 sudo systemctl stop zare
-# File -wal dan -shm milik database lama harus dibuang, kalau tidak datanya bisa rusak.
-sudo rm -f data/zare.db-wal data/zare.db-shm
+# Pindahkan database lama beserta file -wal dan -shm-nya. Kalau -wal lama tertinggal,
+# database hasil pemulihan bisa rusak.
+sudo -u zare mkdir -p data/sebelum-restore
+sudo sh -c 'mv data/zare.db* data/sebelum-restore/'
 sudo -u zare cp data/backups/zare-YYYY-MM-DD.db data/zare.db
 sudo systemctl start zare
 ```

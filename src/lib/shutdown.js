@@ -4,6 +4,15 @@ const logger = require('./logger');
 
 const TIMEOUT_MS = 10_000;
 
+// Menunggu pekerjaan yang masih jalan, tapi tidak selamanya (misal menunggu tombol diklik).
+function waitAtMost(work, ms) {
+  let timer;
+  const limit = new Promise((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
 function createShutdown(steps, { timeoutMs = TIMEOUT_MS, exit = process.exit } = {}) {
   let started = false;
 
@@ -37,4 +46,4 @@ function createShutdown(steps, { timeoutMs = TIMEOUT_MS, exit = process.exit } =
   };
 }
 
-module.exports = { createShutdown };
+module.exports = { createShutdown, waitAtMost };

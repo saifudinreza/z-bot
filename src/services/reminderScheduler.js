@@ -13,6 +13,8 @@ const TICK_MS = 30 * 1000;
 
 let timer = null;
 let running = false;
+let stopping = false;
+let current = null;
 
 async function tick(client) {
   // Tick sebelumnya masih mengirim: jangan ditumpuk.
@@ -20,6 +22,8 @@ async function tick(client) {
   running = true;
   try {
     for (const due of inviteRepo.getDueReminders(Date.now())) {
+      // Bot sedang dimatikan: sisanya dikirim setelah hidup lagi.
+      if (stopping) break;
       // Ditandai SEBELUM dikirim, supaya tidak terkirim dua kali.
       // Gagal juga kalau user sudah ganti jawaban sementara antrean berjalan.
       if (!inviteRepo.markReminded(due.invite_id, due.user_id, Date.now())) continue;
@@ -45,15 +49,27 @@ async function tick(client) {
 }
 
 function start(client) {
-  stop();
-  const run = () => tick(client).catch((error) => logger.error('Error di penjadwal pengingat', error));
+  clearInterval(timer);
+  stopping = false;
+  const run = () => {
+    if (current) return;
+    current = tick(client)
+      .catch((error) => logger.error('Error di penjadwal pengingat', error))
+      .finally(() => {
+        current = null;
+      });
+  };
   timer = setInterval(run, TICK_MS);
   run();
 }
 
+// Mengembalikan pengiriman yang sedang jalan. Harus ditunggu sebelum client ditutup,
+// karena pengingatnya sudah ditandai terkirim.
 function stop() {
+  stopping = true;
   clearInterval(timer);
   timer = null;
+  return current;
 }
 
 module.exports = { start, stop, tick, REMIND_AFTER_MS };
