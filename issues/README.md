@@ -8,7 +8,7 @@ Issue ini ditulis untuk **junior developer atau AI model yang lebih murah**. Isi
 
 | Fase | File | Prioritas | Bergantung pada |
 |---|---|---|---|
-| 1 | [fase-1-inti-bot.md](fase-1-inti-bot.md) | P0 | - |
+| 1 | ✅ Sudah dikerjakan: [issue #1](https://github.com/saifudinreza/z-bot/issues/1), [PR #2](https://github.com/saifudinreza/z-bot/pull/2) | P0 | - |
 | 2 | [fase-2-manajemen-member.md](fase-2-manajemen-member.md) | P0 | Fase 1 |
 | 3 | [fase-3-ajak-mabar.md](fase-3-ajak-mabar.md) | P0 | Fase 1, 2 (logger) |
 | 4 | [fase-4-musik.md](fase-4-musik.md) | P1 | Fase 1 |
