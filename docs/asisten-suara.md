@@ -40,6 +40,8 @@ Matikan bot, lalu `node scripts/spike-dengar.js <ID voice channel>`. Ucapkan "Za
 
 Moderasi (kick, ban, timeout, role) tidak bisa lewat suara.
 
+`/stop`, "Zare, stop", dan `/leave` membuat Zare keluar voice, jadi mode dengar ikut mati.
+
 ## Batasan
 
 - Zare membatasi 60 menit audio per hari. Free tier Groq juga punya batas sendiri (cek di console Groq); kalau terlampaui, ucapan diabaikan dan warning masuk log.

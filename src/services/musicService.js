@@ -7,7 +7,7 @@ const { LEAVE_COOLDOWN_MS, getPlayer, suspendTrackLoop } = require('../music/pla
 const { assertAllowed, canJoin } = require('../music/guards');
 const { cleanText } = require('../music/ui');
 
-// Fase 6 perlu mendengar suara, jadi nilai ini nanti bisa diubah.
+// Hanya berlaku untuk koneksi baru. Selama /dengar aktif, voice/session.js yang mengaturnya.
 const SELF_DEAF = true;
 const START_VOLUME = 50;
 const MAX_PLAYLIST = 100;
