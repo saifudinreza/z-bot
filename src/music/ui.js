@@ -9,8 +9,9 @@ const LOOP_LABELS = { off: 'Off', track: 'Lagu', queue: 'Antrean' };
 
 // Judul lagu berasal dari orang lain: dipotong dan di-escape supaya tidak jadi markdown atau link.
 function cleanText(text, max = 100) {
-  const raw = String(text || '-').replace(/\[/g, '(').replace(/\]/g, ')');
-  return safeText(raw.length > max ? `${raw.slice(0, max - 1)}…` : raw);
+  const raw = String(text || '-').replace(/\s+/g, ' ').replace(/\[/g, '(').replace(/\]/g, ')');
+  // Awalan #, -, atau > bisa jadi heading, daftar, atau kutipan.
+  return safeText(raw.length > max ? `${raw.slice(0, max - 1)}…` : raw).replace(/^ ?([#>-])/, '\\$1');
 }
 
 const trackLine = (track) => `**${cleanText(track.title)}** - ${cleanText(track.author, 60)}`;
@@ -27,7 +28,7 @@ function trackEmbed(heading, track) {
 
 function nowPlayingMessage(track) {
   const button = (action, emoji, label) =>
-    new ButtonBuilder().setCustomId(`musik:${action}`).setEmoji(emoji).setLabel(label).setStyle(ButtonStyle.Secondary);
+    new ButtonBuilder().setCustomId(`musik:${action}:${track.id}`).setEmoji(emoji).setLabel(label).setStyle(ButtonStyle.Secondary);
 
   return {
     embeds: [trackEmbed('Now playing', track).addFields({ name: 'Durasi', value: track.duration, inline: true })],

@@ -1,17 +1,18 @@
 // Seluruh logika musik. Command, tombol, dan nanti perintah suara (Fase 6) memanggil fungsi
 // di sini, jadi tidak ada yang bergantung pada objek interaksi.
+const { GatewayOpcodes } = require('discord.js');
 const { QueryType, QueueRepeatMode } = require('discord-player');
 const { UserError } = require('../lib/userError');
-const { getPlayer } = require('../music/player');
+const { LEAVE_COOLDOWN_MS, getPlayer, suspendTrackLoop } = require('../music/player');
 const { assertAllowed, canJoin } = require('../music/guards');
 const { cleanText } = require('../music/ui');
 
 // Fase 6 perlu mendengar suara, jadi nilai ini nanti bisa diubah.
 const SELF_DEAF = true;
 const START_VOLUME = 50;
-const LEAVE_COOLDOWN_MS = 3 * 60 * 1000;
 const MAX_PLAYLIST = 100;
 const MAX_QUEUE = 200;
+const BUSY = 'Lagunya lagi dimuat, coba lagi sebentar ya.';
 const SOUNDCLOUD_HOSTS = new Set(['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com', 'on.soundcloud.com']);
 
 const LOOP_MODES = { off: QueueRepeatMode.OFF, track: QueueRepeatMode.TRACK, queue: QueueRepeatMode.QUEUE };
@@ -31,6 +32,8 @@ function parseQuery(input) {
   }
   if (!SOUNDCLOUD_HOSTS.has(url.hostname)) throw new UserError('Aku cuma bisa link SoundCloud ya.');
   url.protocol = 'https:';
+  // discord-player cuma mengenali soundcloud.com, bukan www. atau m.
+  if (url.hostname !== 'on.soundcloud.com') url.hostname = 'soundcloud.com';
   return { query: url.href, searchEngine: QueryType.AUTO };
 }
 
@@ -63,27 +66,29 @@ async function play({ member, textChannel, query }) {
 
     const { playlist } = result;
     if (playlist) playlist.tracks = playlist.tracks.slice(0, Math.min(MAX_PLAYLIST, room));
-    const queued = Boolean(existing?.currentTrack);
+    const info = playlist ? { title: playlist.title, count: playlist.tracks.length } : null;
+
+    // Antrean aktif cukup ditambah. player.play() di jeda antar lagu akan memulai
+    // lagu kedua secara bersamaan.
+    if (existing?.currentTrack) {
+      existing.addTrack(playlist ?? result.tracks[0]);
+      return { track: result.tracks[0], queued: true, position: playlist ? null : existing.size, playlist: info };
+    }
 
     try {
-      const { track, queue } = await player.play(member.voice.channel, result, {
+      const { track } = await player.play(member.voice.channel, result, {
         nodeOptions: {
           metadata: { channel: textChannel, resumeLoop: null },
           volume: START_VOLUME,
           selfDeaf: SELF_DEAF,
           leaveOnEmpty: true,
           leaveOnEmptyCooldown: LEAVE_COOLDOWN_MS,
-          leaveOnEnd: true,
-          leaveOnEndCooldown: LEAVE_COOLDOWN_MS,
+          // Auto-leave saat antrean habis diurus di music/player.js.
+          leaveOnEnd: false,
           maxHistorySize: 50,
         },
       });
-      return {
-        track,
-        queued,
-        position: queued && !playlist ? queue.node.getTrackPosition(track) + 1 : null,
-        playlist: playlist ? { title: playlist.title, count: playlist.tracks.length } : null,
-      };
+      return { track, queued: false, position: null, playlist: info };
     } catch (error) {
       // Gagal connect: jangan tinggalkan antrean kosong yang menggantung.
       if (!existing) player.nodes.get(member.guild.id)?.delete();
@@ -101,35 +106,32 @@ function activeQueue(guildId) {
 function skip(guildId) {
   const queue = activeQueue(guildId);
   const track = queue.currentTrack;
-  // Loop "Lagu" akan memutar ulang lagu yang di-skip. Matikan sebentar,
-  // dikembalikan saat lagu berikutnya mulai.
-  if (queue.repeatMode === QueueRepeatMode.TRACK) {
-    queue.metadata.resumeLoop = queue.repeatMode;
-    queue.setRepeatMode(QueueRepeatMode.OFF);
-  }
+  // Saat transisi atau buffering, skip tidak berefek.
+  if (!queue.dispatcher?.audioResource || queue.node.isBuffering()) throw new UserError(BUSY);
+  suspendTrackLoop(queue);
   // Lagu yang sedang dijeda tidak pernah selesai, jadi lanjutkan dulu.
   if (queue.node.isPaused()) queue.node.setPaused(false);
-  queue.node.skip();
+  if (!queue.node.skip()) throw new UserError(BUSY);
   return track;
 }
 
 function pause(guildId) {
   const queue = activeQueue(guildId);
   if (queue.node.isPaused()) throw new UserError('Udah dijeda dari tadi.');
-  queue.node.setPaused(true);
+  if (!queue.node.setPaused(true)) throw new UserError(BUSY);
 }
 
 function resume(guildId) {
   const queue = activeQueue(guildId);
   if (!queue.node.isPaused()) throw new UserError('Lagunya nggak lagi dijeda.');
-  queue.node.setPaused(false);
+  if (!queue.node.setPaused(false)) throw new UserError(BUSY);
 }
 
 // Mengembalikan true kalau sekarang dijeda.
 function togglePause(guildId) {
   const queue = activeQueue(guildId);
   const paused = !queue.node.isPaused();
-  queue.node.setPaused(paused);
+  if (!queue.node.setPaused(paused)) throw new UserError(BUSY);
   return paused;
 }
 
@@ -137,19 +139,23 @@ function stop(guildId) {
   activeQueue(guildId).delete();
 }
 
-async function leave(guild) {
+function leave(guild) {
   const queue = getPlayer().nodes.get(guild.id);
-  const voice = guild.members.me.voice;
-  if (!queue && !voice.channelId) throw new UserError('Aku lagi nggak di voice.');
-  queue?.delete();
-  // Bisa terjadi tanpa antrean, misalnya setelah bot restart.
-  if (!queue) await voice.disconnect();
+  if (!queue && !guild.members.me.voice.channelId) throw new UserError('Aku lagi nggak di voice.');
+  if (queue) return queue.delete();
+  // Tanpa antrean (misalnya setelah bot restart): putus lewat gateway, tanpa butuh izin Move Members.
+  return guild.shard.send({
+    op: GatewayOpcodes.VoiceStateUpdate,
+    d: { guild_id: guild.id, channel_id: null, self_mute: false, self_deaf: false },
+  });
 }
 
 function loopName(queue) {
   const mode = queue.metadata?.resumeLoop ?? queue.repeatMode;
   return Object.keys(LOOP_MODES).find((name) => LOOP_MODES[name] === mode) ?? 'off';
 }
+
+const currentTrackId = (guildId) => getPlayer().nodes.get(guildId)?.currentTrack?.id ?? null;
 
 // null kalau tidak ada lagu yang diputar.
 function getQueue(guildId) {
@@ -174,4 +180,17 @@ function setLoop(guildId, mode) {
   queue.setRepeatMode(LOOP_MODES[mode]);
 }
 
-module.exports = { play, skip, pause, resume, togglePause, stop, leave, getQueue, setVolume, setLoop, parseQuery };
+module.exports = {
+  play,
+  skip,
+  pause,
+  resume,
+  togglePause,
+  stop,
+  leave,
+  currentTrackId,
+  getQueue,
+  setVolume,
+  setLoop,
+  parseQuery,
+};

@@ -1,5 +1,6 @@
-// Tombol di pesan "Now playing": musik:toggle, musik:skip, musik:stop.
+// Tombol di pesan "Now playing": musik:<toggle|skip|stop>:<id lagu>.
 const { MessageFlags } = require('discord.js');
+const { UserError } = require('../lib/userError');
 const { assertAllowed, canControl } = require('../music/guards');
 const musicService = require('../services/musicService');
 
@@ -19,9 +20,14 @@ module.exports = {
   prefix: 'musik',
 
   async execute(interaction) {
-    const action = ACTIONS[interaction.customId.split(':')[1]];
+    const [, name, trackId] = interaction.customId.split(':');
+    const action = ACTIONS[name];
     if (!action) return;
     assertAllowed(canControl(interaction.member));
+    // Pesan lama yang tombolnya gagal dimatikan tidak boleh mengatur lagu sekarang.
+    if (trackId !== musicService.currentTrackId(interaction.guildId)) {
+      throw new UserError('Tombol ini dari lagu yang lama.');
+    }
     await interaction.reply({ content: action(interaction.guildId), flags: MessageFlags.Ephemeral });
   },
 };
