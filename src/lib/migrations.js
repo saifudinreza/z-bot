@@ -75,6 +75,33 @@ module.exports = [
   );
   `,
   `
+  CREATE TABLE guild_settings (
+    guild_id            TEXT PRIMARY KEY,
+    welcome_channel_id  TEXT,
+    welcome_message     TEXT,
+    auto_role_id        TEXT,
+    schedule_channel_id TEXT,
+    updated_at          INTEGER NOT NULL
+  );
+
+  CREATE TABLE schedules (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id      TEXT NOT NULL,
+    channel_id    TEXT NOT NULL,
+    creator_id    TEXT NOT NULL,
+    -- Hari malamnya, dipisah koma. 0 = Minggu, 4 = Kamis (malam Jumat).
+    days          TEXT NOT NULL,
+    -- "HH:MM" dalam WIB.
+    time          TEXT NOT NULL,
+    mode          TEXT NOT NULL,
+    squad_id      INTEGER REFERENCES squads(id) ON DELETE SET NULL,
+    message       TEXT,
+    active        INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    -- "YYYY-MM-DD" WIB, supaya pengumuman tidak ganda setelah restart.
+    last_run_date TEXT
+  );
+  `,
+  `
   -- Member yang menolak suaranya diproses.
   CREATE TABLE voice_ignored (
     user_id    TEXT PRIMARY KEY,

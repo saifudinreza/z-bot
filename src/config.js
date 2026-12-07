@@ -22,5 +22,11 @@ module.exports = {
   // Opsional: tanpa ini /dengar dinonaktifkan.
   sttApiKey: process.env.STT_API_KEY?.trim() || null,
   // Tambah intent hanya di fase yang membutuhkannya.
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildVoiceStates],
+  // GuildMembers dan GuildPresences privileged: harus dinyalakan juga di Developer Portal.
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildPresences,
+    GatewayIntentBits.GuildVoiceStates,
+  ],
 };
