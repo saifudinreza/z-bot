@@ -4,7 +4,7 @@ const squadRepo = require('../../repositories/squadRepo');
 const guildSettingsRepo = require('../../repositories/guildSettingsRepo');
 const scheduleService = require('../../services/scheduleService');
 const { addModeOption, addMessageOption, readInviteOptions } = require('../../lib/inviteOptions');
-const { missingSendPermission } = require('../../lib/channels');
+const { canSend, missingSendPermission } = require('../../lib/channels');
 const { hasPermission } = require('../../lib/permissions');
 const { paginate, chunkItems } = require('../../lib/paginate');
 const { refuse, safeText } = require('../../lib/replies');
@@ -63,12 +63,16 @@ async function add(interaction) {
   if (!channel) return refuse(interaction, 'Channel jadwal sudah nggak ada. Minta admin atur `/setup jadwal`.');
   const missing = missingSendPermission(channel);
   if (missing) return refuse(interaction, missing);
+  // Jadwal tidak boleh jadi jalan memposting ke channel yang pembuatnya sendiri tidak bisa tulisi.
+  if (!canSend(channel, interaction.member)) {
+    return refuse(interaction, `Kamu nggak bisa kirim pesan di ${channel}, jadi nggak bisa bikin jadwal ke situ.`);
+  }
 
   const day = interaction.options.getString('hari', true);
   const { mode, message } = readInviteOptions(interaction);
   const id = scheduleService.create({
     guildId: interaction.guildId,
-    channelId: interaction.channelId,
+    channelId: channel.id,
     creatorId: interaction.user.id,
     day,
     time,
@@ -84,6 +88,8 @@ async function add(interaction) {
   );
 }
 
+const squadLabel = (squadId) => (squadId ? safeText(squadRepo.getName(squadId)) : '-');
+
 async function list(interaction) {
   const schedules = scheduleRepo.listByGuild(interaction.guildId);
   if (schedules.length === 0) return ephemeral(interaction, 'Belum ada jadwal. Bikin pakai `/jadwal tambah`.');
@@ -95,7 +101,7 @@ async function list(interaction) {
       .addFields(
         chunk.map((s) => ({
           name: `#${s.id} · ${dayLabel(s.days)} ${s.time} WIB · ${s.mode}`,
-          value: `Dibuat <@${s.creator_id}>${s.message ? `\n💬 ${safeText(s.message)}` : ''}`,
+          value: `Dibuat <@${s.creator_id}> · Squad: ${squadLabel(s.squad_id)}${s.message ? `\n💬 ${safeText(s.message)}` : ''}`,
         })),
       )
       .setFooter({ text: `Halaman ${i + 1}/${all.length} · Total ${schedules.length} jadwal` }),

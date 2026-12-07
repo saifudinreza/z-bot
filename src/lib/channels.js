@@ -1,11 +1,16 @@
 const { PermissionFlagsBits } = require('discord.js');
 
+const sendFlag = (channel) =>
+  channel.isThread?.() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
+
+const canSend = (channel, member) =>
+  channel.permissionsFor(member)?.has([PermissionFlagsBits.ViewChannel, sendFlag(channel)]) ?? false;
+
 // Pesan error kalau Zare tidak bisa mengirim embed ke channel itu, null kalau bisa.
 function missingSendPermission(channel) {
-  const send = channel.isThread?.() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
-  const needed = [PermissionFlagsBits.ViewChannel, send, PermissionFlagsBits.EmbedLinks];
-  if (channel.permissionsFor(channel.guild.members.me)?.has(needed)) return null;
+  const me = channel.guild.members.me;
+  if (canSend(channel, me) && channel.permissionsFor(me).has(PermissionFlagsBits.EmbedLinks)) return null;
   return `Zare belum bisa kirim pesan di ${channel}. Cek izin View Channel, Send Messages, dan Embed Links.`;
 }
 
-module.exports = { missingSendPermission };
+module.exports = { canSend, missingSendPermission };

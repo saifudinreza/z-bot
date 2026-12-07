@@ -4,6 +4,7 @@ const scheduleRepo = require('../repositories/scheduleRepo');
 const squadRepo = require('../repositories/squadRepo');
 const lobbyRepo = require('../repositories/lobbyRepo');
 const guildSettingsRepo = require('../repositories/guildSettingsRepo');
+const dmSettingsRepo = require('../repositories/dmSettingsRepo');
 const { renderLobby } = require('./lobbyService');
 const logger = require('../lib/logger');
 const { mention } = require('../lib/text');
@@ -16,9 +17,11 @@ const DAYS = {
   'malam-minggu': { label: 'Malam Minggu', weekday: 6 },
 };
 const MAX_PER_USER = 3;
-const SLOTS = 5;
+const MIN_SLOTS = 5;
+const MAX_SLOTS = 10;
 // Kalau bot sempat mati/restart tepat di jamnya, pengumuman masih dikirim selama jeda ini.
 const GRACE_MINUTES = 10;
+const DAY_MINUTES = 24 * 60;
 // "Malam Minggu jam 00:30" artinya Minggu dini hari, bukan Sabtu dini hari.
 const NIGHT_ENDS_AT = 5 * 60;
 
@@ -36,12 +39,15 @@ const dayLabel = (days) =>
     .map((day) => Object.values(DAYS).find((d) => d.weekday === Number(day))?.label ?? day)
     .join(', ');
 
-function isDue(schedule, now) {
-  const { weekday, minutes } = wibParts(now);
+// Tanggal WIB kemunculan jadwal yang sedang jatuh tempo, null kalau belum/sudah lewat.
+function dueDate(schedule, now) {
   const start = toMinutes(schedule.time);
-  if (minutes < start || minutes - start >= GRACE_MINUTES) return false;
+  const late = (wibParts(now).minutes - start + DAY_MINUTES) % DAY_MINUTES;
+  if (late >= GRACE_MINUTES) return null;
+  // Mundur ke saat seharusnya jalan: jadwal 23:55 yang baru terkirim 00:01 tetap milik hari kemarin.
+  const { date, weekday } = wibParts(now - late * 60_000);
   const night = start < NIGHT_ENDS_AT ? (weekday + 6) % 7 : weekday;
-  return schedule.days.split(',').map(Number).includes(night);
+  return schedule.days.split(',').map(Number).includes(night) ? date : null;
 }
 
 function create({ guildId, channelId, creatorId, day, time, mode, squadId, message }, now = Date.now()) {
@@ -56,7 +62,7 @@ function create({ guildId, channelId, creatorId, day, time, mode, squadId, messa
       squadId,
       message,
       // Dibuat tepat setelah jamnya lewat: jangan langsung diumumkan hari ini.
-      lastRunDate: isDue(schedule, now) ? wibParts(now).date : null,
+      lastRunDate: dueDate(schedule, now),
     },
     MAX_PER_USER,
   );
@@ -72,9 +78,19 @@ async function announce(client, schedule) {
     return scheduleRepo.deactivate(schedule.id);
   }
 
-  const channelId = guildSettingsRepo.get(schedule.guild_id).schedule_channel_id ?? schedule.channel_id;
-  const channel = await client.channels.fetch(channelId);
-  const squad = schedule.squad_id ? squadRepo.listMembers(schedule.squad_id) : [];
+  const override = guildSettingsRepo.get(schedule.guild_id).schedule_channel_id;
+  const channelId = override ?? schedule.channel_id;
+  let channel;
+  try {
+    channel = await client.channels.fetch(channelId);
+  } catch (error) {
+    // Channel override yang hilang masih bisa diperbaiki admin lewat /setup, jadi jadwalnya dibiarkan.
+    if (override || error.code !== RESTJSONErrorCodes.UnknownChannel) throw error;
+    return scheduleRepo.deactivate(schedule.id);
+  }
+  // Mention rutin tanpa henti, jadi /dm off juga dipakai sebagai cara berhenti di-mention.
+  const members = schedule.squad_id ? squadRepo.listMembers(schedule.squad_id) : [];
+  const squad = members.filter((userId) => dmSettingsRepo.isDmEnabled(userId));
 
   const lines = [
     `⏰ Waktunya mabar **${schedule.mode}**! ${squad.length > 0 ? `${squad.map(mention).join(' ')}, ` : ''}gas?`,
@@ -87,7 +103,8 @@ async function announce(client, schedule) {
     hostId: schedule.creator_id,
     mode: schedule.mode,
     timeText: schedule.time,
-    slots: SLOTS,
+    // +1 untuk host.
+    slots: Math.min(MAX_SLOTS, Math.max(MIN_SLOTS, members.length + 1)),
   });
   try {
     const sent = await channel.send({
@@ -103,10 +120,10 @@ async function announce(client, schedule) {
 }
 
 async function runDue(client, now = Date.now()) {
-  const { date } = wibParts(now);
   for (const schedule of scheduleRepo.listActive()) {
     // Diklaim SEBELUM dikirim, supaya tidak terkirim dua kali.
-    if (!isDue(schedule, now) || !scheduleRepo.claimRun(schedule.id, date)) continue;
+    const date = dueDate(schedule, now);
+    if (!date || !scheduleRepo.claimRun(schedule.id, date)) continue;
     try {
       await announce(client, schedule);
     } catch (error) {
@@ -115,4 +132,4 @@ async function runDue(client, now = Date.now()) {
   }
 }
 
-module.exports = { DAYS, MAX_PER_USER, parseTime, dayLabel, isDue, create, runDue };
+module.exports = { DAYS, MAX_PER_USER, parseTime, dayLabel, dueDate, create, runDue };

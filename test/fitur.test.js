@@ -12,6 +12,7 @@ const statsRepo = require('../src/repositories/statsRepo');
 const inviteRepo = require('../src/repositories/inviteRepo');
 const scheduleService = require('../src/services/scheduleService');
 const welcomeService = require('../src/services/welcomeService');
+const dmSettingsRepo = require('../src/repositories/dmSettingsRepo');
 const { periodStart } = require('../src/lib/wib');
 const { loadCommands } = require('../src/lib/loader');
 
@@ -75,10 +76,16 @@ test('sambutan: placeholder, role berbahaya tidak diberikan, bot dilewati', asyn
   assert.deepEqual(sent[0].allowedMentions, { users: [id(14)] });
   assert.deepEqual(added, [id(11)]);
 
+  // Belum lolos Rules Screening: disambut, tapi role menunggu.
+  await welcomeService.welcome({ ...member(false), pending: true });
+  assert.equal(added.length, 1);
+  await welcomeService.passedScreening({ pending: true }, { ...member(false), pending: false });
+  assert.equal(added.length, 2);
+
   permissions = PermissionFlagsBits.BanMembers;
   await welcomeService.welcome(member(false));
-  assert.equal(added.length, 1);
-  assert.equal(sent.length, 2);
+  assert.equal(added.length, 2);
+  assert.equal(sent.length, 3);
 });
 
 test('jadwal: jam divalidasi, WIB, lewat tengah malam', () => {
@@ -87,14 +94,16 @@ test('jadwal: jam divalidasi, WIB, lewat tengah malam', () => {
   for (const bad of ['24:00', '20:60', '2000', 'malam']) assert.equal(scheduleService.parseTime(bad), null);
 
   const evening = { days: '4', time: '20:00' };
-  assert.ok(scheduleService.isDue(evening, Date.parse('2026-12-10T13:00:00Z')));
-  assert.ok(scheduleService.isDue(evening, wib('2026-12-10T20:09:00')));
-  assert.ok(!scheduleService.isDue(evening, wib('2026-12-10T19:59:00')));
-  assert.ok(!scheduleService.isDue(evening, wib('2026-12-10T20:10:00')));
-  assert.ok(!scheduleService.isDue(evening, wib('2026-12-11T20:00:00')));
+  assert.ok(scheduleService.dueDate(evening, Date.parse('2026-12-10T13:00:00Z')));
+  assert.ok(scheduleService.dueDate(evening, wib('2026-12-10T20:09:00')));
+  assert.ok(!scheduleService.dueDate(evening, wib('2026-12-10T19:59:00')));
+  assert.ok(!scheduleService.dueDate(evening, wib('2026-12-10T20:10:00')));
+  assert.ok(!scheduleService.dueDate(evening, wib('2026-12-11T20:00:00')));
+  // Bot baru hidup lewat tengah malam: masih dalam toleransi, tanggalnya tetap Kamis.
+  assert.equal(scheduleService.dueDate({ days: '4', time: '23:55' }, wib('2026-12-11T00:01:00')), '2026-12-10');
   // Malam Jumat jam 00:30 = Jumat dini hari.
-  assert.ok(scheduleService.isDue({ days: '4', time: '00:30' }, wib('2026-12-11T00:30:00')));
-  assert.ok(!scheduleService.isDue({ days: '4', time: '00:30' }, wib('2026-12-10T00:30:00')));
+  assert.ok(scheduleService.dueDate({ days: '4', time: '00:30' }, wib('2026-12-11T00:30:00')));
+  assert.ok(!scheduleService.dueDate({ days: '4', time: '00:30' }, wib('2026-12-10T00:30:00')));
 });
 
 test('jadwal: sekali per hari, lobby otomatis, mention squad, batas, pembuat keluar', async () => {
@@ -120,7 +129,9 @@ test('jadwal: sekali per hari, lobby otomatis, mention squad, batas, pembuat kel
       }),
     },
   };
-  const squadId = squadRepo.create(guildId, creator, 'inti', [friend]);
+  const muted = id(24);
+  dmSettingsRepo.setDmEnabled(muted, false);
+  const squadId = squadRepo.create(guildId, creator, 'inti', [friend, muted]);
   const base = {
     guildId, channelId, creatorId: creator, day: 'malam-jumat', time: '20:00', mode: 'Rank', squadId, message: null,
   };
@@ -145,8 +156,15 @@ test('jadwal: sekali per hari, lobby otomatis, mention squad, batas, pembuat kel
   squadRepo.delete(squadId);
   assert.equal(scheduleRepo.get(first, guildId).squad_id, null);
 
-  gone = true;
+  client.channels.fetch = async () => {
+    throw Object.assign(new Error('api'), { code: 10003 });
+  };
   await scheduleService.runDue(client, wib('2026-12-17T20:00:00'));
+  assert.equal(scheduleRepo.listByGuild(guildId).length, 0);
+
+  scheduleService.create({ ...base, squadId: null }, monday);
+  gone = true;
+  await scheduleService.runDue(client, wib('2026-12-24T20:00:00'));
   assert.equal(sent.length, 1);
   assert.equal(scheduleRepo.listByGuild(guildId).length, 0);
 });

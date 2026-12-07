@@ -19,11 +19,11 @@ const selectTop = db.prepare(`
   SELECT user_id, COUNT(*) AS total FROM (${GAS} UNION ALL ${LOBBY})
   GROUP BY user_id ORDER BY total DESC, user_id LIMIT 10
 `);
-// Baris 'cooldown' bukan ajakan yang benar-benar sampai.
+// Cooldown dan DM tertutup/off tidak dapat tombol jawab, jadi tidak dihitung.
 const countInvited = db.prepare(`
   SELECT COUNT(*) AS total FROM invite_targets t
   JOIN invites i ON i.id = t.invite_id
-  WHERE i.guild_id = @guildId AND t.user_id = @userId AND t.status != 'cooldown'
+  WHERE i.guild_id = @guildId AND t.user_id = @userId AND t.status NOT IN ('cooldown', 'dm_off', 'dm_closed')
 `);
 const countGas = db.prepare(`SELECT COUNT(*) AS total FROM (${GAS}) WHERE user_id = @userId`);
 const countLobby = db.prepare(`SELECT COUNT(*) AS total FROM (${LOBBY}) WHERE user_id = @userId`);

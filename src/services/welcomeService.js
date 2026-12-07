@@ -27,6 +27,8 @@ const DANGEROUS_PERMISSIONS = [
   'MoveMembers',
   'MuteMembers',
   'DeafenMembers',
+  'PinMessages',
+  'BypassSlowmode',
 ];
 
 // executor = admin yang mengatur, atau Zare sendiri saat member baru masuk.
@@ -81,8 +83,14 @@ async function welcome(member) {
   // Bot ditambahkan admin, bukan member baru yang perlu disambut atau diberi role.
   if (member.user.bot) return;
   const settings = guildSettingsRepo.get(member.guild.id);
-  await giveAutoRole(member, settings);
+  // Member yang belum menyetujui aturan server baru dapat role setelah lolos (guildMemberUpdate).
+  if (!member.pending) await giveAutoRole(member, settings);
   await sendWelcome(member, settings);
 }
 
-module.exports = { welcome, checkAutoRole, renderMessage, DEFAULT_MESSAGE };
+async function passedScreening(oldMember, newMember) {
+  if (!oldMember.pending || newMember.pending || newMember.user.bot) return;
+  await giveAutoRole(newMember, guildSettingsRepo.get(newMember.guild.id));
+}
+
+module.exports = { welcome, passedScreening, checkAutoRole, renderMessage, DEFAULT_MESSAGE };
