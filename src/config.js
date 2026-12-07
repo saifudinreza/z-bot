@@ -20,5 +20,5 @@ module.exports = {
   guildId: process.env.GUILD_ID.trim(),
   logChannelId: process.env.LOG_CHANNEL_ID?.trim() || null,
   // Tambah intent hanya di fase yang membutuhkannya.
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildVoiceStates],
 };
