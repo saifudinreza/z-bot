@@ -88,3 +88,10 @@ test('basa-basi penutup dibuang, ucapan selamat yang diminta tetap ada', async (
   assert.equal(await say('7', 'Coba Parasite. Selamat nonton!'), 'Coba Parasite.');
   assert.equal(await say('8', 'Selamat ulang tahun, Budi!'), 'Selamat ulang tahun, Budi!');
 });
+
+test('wkwk dibuang dari jawaban', async () => {
+  process.env.GROQ_API_KEY = 'test';
+  const say = (userId, text) => aiService.ask(input(userId, userId), { fetchImpl: reply(text) });
+  assert.equal(await say('9', 'Gua Vexa, bot nongkrong lo. Wkwk.'), 'Gua Vexa, bot nongkrong lo.');
+  assert.equal(await say('10', 'Wkwkwk, bisa aja lo'), 'bisa aja lo');
+});

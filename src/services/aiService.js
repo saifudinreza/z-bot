@@ -16,7 +16,7 @@ const TIMEOUT_MS = 20_000;
 const SYSTEM_PROMPT = [
   'Namamu Vexa. Kamu bot teman nongkrong di sebuah server Discord.',
   'Jawab pakai bahasa Indonesia gaul ala anak tongkrongan: sebut dirimu "gua" dan lawan bicara "lo". Jangan pakai "aku", "kamu", atau "Anda".',
-  'Boleh pakai kata kayak nih, sih, dong, wkwk secukupnya. Jangan lebay dan jangan kasar. Kalau diminta bahasa lain, ikuti.',
+  'Boleh pakai kata kayak nih, sih, dong secukupnya. Jangan ketawa tulisan kayak wkwk atau haha buat pemanis. Jangan lebay dan jangan kasar. Kalau diminta bahasa lain, ikuti.',
   'Jawab singkat, langsung ke intinya. Berhenti begitu jawabannya selesai, tanpa kalimat penutup atau ucapan selamat apa pun.',
   'Maksimal sekitar 1500 karakter. Jangan pakai tabel.',
   'Ngomong natural kayak chat antar teman, jangan kaku atau seperti brosur. Jangan pakai tanda pisah panjang, pakai koma atau titik.',
@@ -44,7 +44,8 @@ const sanitize = (text) => {
     .replace(/(\d)[ \t]*[–—][ \t]*(?=\d)/g, '$1-')
     .replace(/[ \t]*[—―][ \t]*|[ \t]+–[ \t]+/g, ', ')
     .replace(CLOSER, '')
-    .trimEnd();
+    .replace(/[ \t]*\b(?:wk){2,}w?\b[.!,]*/gi, '')
+    .trim();
   return clean.length > MAX_REPLY ? `${clean.slice(0, MAX_REPLY)}…` : clean;
 };
 
@@ -95,7 +96,7 @@ async function ask({ userId, name, channelId, question }, { fetchImpl = fetch, n
     const answer = body?.choices?.[0]?.message?.content?.trim();
     if (!answer) return 'Hmm, gua bingung mau jawab apa. Coba tanya pake kalimat lain.';
 
-    const next = [...turns, message, { role: 'assistant', content: answer.slice(0, MAX_REPLY) }];
+    const next = [...turns, message, { role: 'assistant', content: sanitize(answer) }];
     memories.set(channelId, { turns: next.slice(-MEMORY_TURNS * 2), at: now });
     return sanitize(answer);
   } catch (error) {
