@@ -81,3 +81,10 @@ test('tanda pisah panjang tidak pernah sampai ke user', async () => {
   const answer = await aiService.ask(input('6', 'e'), { fetchImpl: reply(raw) });
   assert.equal(answer, ['Deh, aku coba. Jam 8-10, santai', '- satu', 'bersenang-senang'].join('\n'));
 });
+
+test('basa-basi penutup dibuang, ucapan selamat yang diminta tetap ada', async () => {
+  process.env.GROQ_API_KEY = 'test';
+  const say = (userId, text) => aiService.ask(input(userId, userId), { fetchImpl: reply(text) });
+  assert.equal(await say('7', 'Coba Parasite. Selamat nonton!'), 'Coba Parasite.');
+  assert.equal(await say('8', 'Selamat ulang tahun, Budi!'), 'Selamat ulang tahun, Budi!');
+});

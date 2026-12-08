@@ -31,15 +31,20 @@ const memories = new Map(); // channelId -> { turns, at }
 
 const isEnabled = () => Boolean(process.env.GROQ_API_KEY?.trim());
 
-// Markdown tetap dipakai, kecuali link tersamar [teks](url). Tanda pisah panjang dibuang
-// di sini juga, karena model tidak selalu menuruti instruksi.
+// Basa-basi penutup di ujung jawaban, misalnya "Selamat nonton!".
+const CLOSER = /(?<=[.!?\n])\s*(selamat (nonton|menonton|bersenang-senang|have fun|mencoba|menikmati)|semoga (membantu|bermanfaat))[^.!?\n]{0,40}[.!]*(?=[^\p{L}\p{N}]*$)/iu;
+
+// Markdown tetap dipakai, kecuali link tersamar [teks](url). Tanda pisah panjang dan
+// basa-basi penutup dibuang di sini juga, karena model tidak selalu menuruti instruksi.
 const sanitize = (text) => {
   const clean = text
     .replaceAll('](', '] (')
     .replace(/‑/g, '-')
     .replace(/^([ \t]*)[–—―][ \t]*/gm, '$1- ')
     .replace(/(\d)[ \t]*[–—][ \t]*(?=\d)/g, '$1-')
-    .replace(/[ \t]*[—―][ \t]*|[ \t]+–[ \t]+/g, ', ');
+    .replace(/[ \t]*[—―][ \t]*|[ \t]+–[ \t]+/g, ', ')
+    .replace(CLOSER, '')
+    .trimEnd();
   return clean.length > MAX_REPLY ? `${clean.slice(0, MAX_REPLY)}…` : clean;
 };
 
