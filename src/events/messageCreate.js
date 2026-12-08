@@ -15,7 +15,7 @@ module.exports = {
       .replace(/<@!?(\d+)>/g, (raw, id) => `@${message.mentions.members?.get(id)?.displayName ?? 'seseorang'}`)
       .trim();
     const options = { allowedMentions: { parse: [], repliedUser: true } };
-    if (!question) return message.reply({ content: 'Yo! Mau ngobrol apa? Tag aku sambil tulis pertanyaannya.', ...options });
+    if (!question) return message.reply({ content: 'Yo! Mau ngobrol apa? Tag gua sambil tulis pertanyaan lo.', ...options });
 
     // Indikator "sedang mengetik" cuma pemanis, gagal pun tidak masalah.
     await message.channel.sendTyping().catch(() => {});

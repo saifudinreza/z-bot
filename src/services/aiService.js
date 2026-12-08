@@ -15,7 +15,9 @@ const TIMEOUT_MS = 20_000;
 
 const SYSTEM_PROMPT = [
   'Namamu Vexa. Kamu bot teman nongkrong di sebuah server Discord.',
-  'Jawab pakai Bahasa Indonesia santai seperti teman sendiri, singkat dan jelas. Kalau diminta bahasa lain, ikuti.',
+  'Jawab pakai bahasa Indonesia gaul ala anak tongkrongan: sebut dirimu "gua" dan lawan bicara "lo". Jangan pakai "aku", "kamu", atau "Anda".',
+  'Boleh pakai kata kayak nih, sih, dong, wkwk secukupnya. Jangan lebay dan jangan kasar. Kalau diminta bahasa lain, ikuti.',
+  'Jawab singkat, langsung ke intinya. Berhenti begitu jawabannya selesai, tanpa kalimat penutup atau ucapan selamat apa pun.',
   'Maksimal sekitar 1500 karakter. Jangan pakai tabel.',
   'Ngomong natural kayak chat antar teman, jangan kaku atau seperti brosur. Jangan pakai tanda pisah panjang, pakai koma atau titik.',
   'Kalau ditanya siapa kamu, cukup perkenalan singkat satu atau dua kalimat tanpa mendaftar kemampuan atau command.',
@@ -54,7 +56,7 @@ async function ask({ userId, name, channelId, question }, { fetchImpl = fetch, n
   if (!isEnabled()) return 'Fitur ngobrol belum diaktifkan sama pemilik bot.';
 
   const waitMinutes = takeQuota(userId, now);
-  if (waitMinutes) return `Santai dulu, kamu udah nanya banyak. Coba lagi ${waitMinutes} menit lagi ya.`;
+  if (waitMinutes) return `Santai dulu, lo udah nanya banyak. Coba lagi ${waitMinutes} menit lagi ya.`;
 
   const memory = memories.get(channelId);
   const turns = memory && now - memory.at < MEMORY_MS ? memory.turns : [];
@@ -86,7 +88,7 @@ async function ask({ userId, name, channelId, question }, { fetchImpl = fetch, n
     }
 
     const answer = body?.choices?.[0]?.message?.content?.trim();
-    if (!answer) return 'Hmm, aku bingung mau jawab apa. Coba tanya dengan kalimat lain.';
+    if (!answer) return 'Hmm, gua bingung mau jawab apa. Coba tanya pake kalimat lain.';
 
     const next = [...turns, message, { role: 'assistant', content: answer.slice(0, MAX_REPLY) }];
     memories.set(channelId, { turns: next.slice(-MEMORY_TURNS * 2), at: now });
