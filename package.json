@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Z bot, bot asisten server Discord untuk mabar",
+  "description": "Vexa, bot asisten server Discord untuk mabar",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {

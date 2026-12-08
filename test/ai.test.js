@@ -74,3 +74,10 @@ test('tag: hanya tag langsung dari manusia yang dijawab, tag bot dibuang dari pe
   assert.equal(asked[0].question, 'sapa @Andi dong');
   assert.deepEqual(replies[0].allowedMentions, { parse: [], repliedUser: true });
 });
+
+test('tanda pisah panjang tidak pernah sampai ke user', async () => {
+  process.env.GROQ_API_KEY = 'test';
+  const raw = ['Deh—aku coba. Jam 8–10 – santai', '— satu', 'bersenang‑senang'].join('\n');
+  const answer = await aiService.ask(input('6', 'e'), { fetchImpl: reply(raw) });
+  assert.equal(answer, ['Deh, aku coba. Jam 8-10, santai', '- satu', 'bersenang-senang'].join('\n'));
+});

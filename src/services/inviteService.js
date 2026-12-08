@@ -248,7 +248,7 @@ function summarize({ results, recapPosted }) {
     );
   }
   if (skipped > 0) parts.push(`${skipped} orang dilewati karena baru diajak kurang dari 10 menit lalu.`);
-  if (!recapPosted) parts.push('Rekap gagal dikirim ke channel ini, cek izin Z bot ya.');
+  if (!recapPosted) parts.push('Rekap gagal dikirim ke channel ini, cek izin Vexa ya.');
   return parts.join(' ');
 }
 

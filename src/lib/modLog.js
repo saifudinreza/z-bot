@@ -48,7 +48,7 @@ async function logAction(client, { action, executor, target, reason, details = [
     const channel = await client.channels.fetch(config.logChannelId);
     await channel.send({ embeds: [embed] });
   } catch (error) {
-    warnOnce('Gagal mengirim ke channel log. Cek LOG_CHANNEL_ID dan izin Z bot.', error);
+    warnOnce('Gagal mengirim ke channel log. Cek LOG_CHANNEL_ID dan izin Vexa.', error);
   }
 }
 

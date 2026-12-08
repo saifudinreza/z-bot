@@ -20,7 +20,7 @@ const channelOption = (option) =>
 
 const data = new SlashCommandBuilder()
   .setName('setup')
-  .setDescription('Pengaturan Z bot di server ini')
+  .setDescription('Pengaturan Vexa di server ini')
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .addSubcommand((sub) =>
     sub
@@ -59,7 +59,7 @@ function overview(guildId) {
   const channel = (id) => (id ? `<#${id}>` : null);
   return new EmbedBuilder()
     .setColor(0x5865f2)
-    .setTitle('Pengaturan Z bot')
+    .setTitle('Pengaturan Vexa')
     .addFields(
       { name: 'Channel sambutan', value: channel(settings.welcome_channel_id) ?? 'Mati' },
       { name: 'Pesan sambutan', value: (settings.welcome_message || DEFAULT_MESSAGE).slice(0, 1024) },

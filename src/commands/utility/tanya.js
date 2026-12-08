@@ -5,7 +5,7 @@ const { safeText } = require('../../lib/replies');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('tanya')
-    .setDescription('Tanya atau ngobrol sama Z bot (AI)')
+    .setDescription('Tanya atau ngobrol sama Vexa (AI)')
     .addStringOption((option) =>
       option.setName('pertanyaan').setDescription('Mau nanya apa?').setRequired(true).setMaxLength(1000),
     ),

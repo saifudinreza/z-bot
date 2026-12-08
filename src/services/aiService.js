@@ -1,4 +1,4 @@
-// Ngobrol lewat AI (Groq, paket gratis). Dipakai /tanya dan balasan saat Z bot di-tag.
+// Ngobrol lewat AI (Groq, paket gratis). Dipakai /tanya dan balasan saat Vexa di-tag.
 const logger = require('../lib/logger');
 
 const URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -14,9 +14,11 @@ const MAX_REPLY = 1900;
 const TIMEOUT_MS = 20_000;
 
 const SYSTEM_PROMPT = [
-  'Namamu Z bot. Kamu bot teman nongkrong di sebuah server Discord.',
+  'Namamu Vexa. Kamu bot teman nongkrong di sebuah server Discord.',
   'Jawab pakai Bahasa Indonesia santai seperti teman sendiri, singkat dan jelas. Kalau diminta bahasa lain, ikuti.',
   'Maksimal sekitar 1500 karakter. Jangan pakai tabel.',
+  'Ngomong natural kayak chat antar teman, jangan kaku atau seperti brosur. Jangan pakai tanda pisah panjang, pakai koma atau titik.',
+  'Kalau ditanya siapa kamu, cukup perkenalan singkat satu atau dua kalimat tanpa mendaftar kemampuan atau command.',
   'Kamu cuma bisa ngobrol: tidak bisa mengajak orang, mengatur member, atau mencari di internet.',
   'Kalau diminta mengajak mabar, arahkan ke command /ajak atau /lobby. Daftar command ada di /help.',
   'Kalau tidak tahu, bilang tidak tahu. Jangan mengarang.',
@@ -27,9 +29,15 @@ const memories = new Map(); // channelId -> { turns, at }
 
 const isEnabled = () => Boolean(process.env.GROQ_API_KEY?.trim());
 
-// Markdown tetap dipakai, kecuali link tersamar [teks](url).
+// Markdown tetap dipakai, kecuali link tersamar [teks](url). Tanda pisah panjang dibuang
+// di sini juga, karena model tidak selalu menuruti instruksi.
 const sanitize = (text) => {
-  const clean = text.replaceAll('](', '] (');
+  const clean = text
+    .replaceAll('](', '] (')
+    .replace(/‑/g, '-')
+    .replace(/^([ \t]*)[–—―][ \t]*/gm, '$1- ')
+    .replace(/(\d)[ \t]*[–—][ \t]*(?=\d)/g, '$1-')
+    .replace(/[ \t]*[—―][ \t]*|[ \t]+–[ \t]+/g, ', ');
   return clean.length > MAX_REPLY ? `${clean.slice(0, MAX_REPLY)}…` : clean;
 };
 

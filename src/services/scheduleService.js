@@ -129,7 +129,7 @@ async function runDue(client, now = Date.now(), shouldStop = () => false) {
     try {
       await announce(client, schedule);
     } catch (error) {
-      logger.warn(`Gagal mengumumkan jadwal mabar #${schedule.id}. Cek channel dan izin Z bot.`, error);
+      logger.warn(`Gagal mengumumkan jadwal mabar #${schedule.id}. Cek channel dan izin Vexa.`, error);
     }
   }
 }

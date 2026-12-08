@@ -20,7 +20,7 @@ function createShutdown(steps, { timeoutMs = TIMEOUT_MS, exit = process.exit } =
     // Sinyal bisa datang berulang (Ctrl+C dua kali).
     if (started) return;
     started = true;
-    logger.info(`Z bot dimatikan... (${signal})`);
+    logger.info(`Vexa dimatikan... (${signal})`);
 
     const forced = setTimeout(() => {
       logger.error('Shutdown terlalu lama, dipaksa keluar');
