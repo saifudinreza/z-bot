@@ -35,9 +35,17 @@ Aksi moderasi dicatat di channel log.
 
 ### 🛠️ Umum
 
-`/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar).
+`/tanya` atau tag `@Zare` (ngobrol dengan AI, lihat di bawah), `/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar).
 
 > Zare tidak punya fitur musik. Untuk musik, pakai bot musik terpisah.
+
+### 🤖 Ngobrol AI (opsional)
+
+`/tanya pertanyaan:...`, atau tag `@Zare` diikuti pertanyaan (balas pesan Zare juga bisa). Memakai paket gratis [Groq](https://console.groq.com/): isi `GROQ_API_KEY` di `.env`, lalu restart bot dan jalankan `npm run deploy`.
+
+- Maksimal 8 pertanyaan per orang per 10 menit.
+- Zare mengingat 4 tanya-jawab terakhir per channel selama 10 menit.
+- **Privasi:** pertanyaan, nama tampilan penanya, dan ingatan singkat tadi dikirim ke Groq. Pesan lain di server tidak dibaca.
 
 ## Tech stack
 
@@ -91,6 +99,8 @@ Perintah lain: `npm run dev` (restart otomatis saat file berubah) dan `npm test`
 | `CLIENT_ID` | Ya | Developer Portal → General Information → Application ID |
 | `GUILD_ID` | Ya | Klik kanan ikon server → **Copy Server ID** |
 | `LOG_CHANNEL_ID` | Tidak | Klik kanan channel log → **Copy Channel ID**. Kalau kosong, log hanya ke console. |
+| `GROQ_API_KEY` | Tidak | [console.groq.com/keys](https://console.groq.com/keys). Kosong = fitur ngobrol AI mati. |
+| `GROQ_MODEL` | Tidak | Ganti model AI. Default `openai/gpt-oss-120b`. |
 
 Untuk memunculkan menu **Copy ID**, nyalakan **User Settings → Advanced → Developer Mode**.
 
