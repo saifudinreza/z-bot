@@ -25,7 +25,7 @@ module.exports = {
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildPresences,
-    // Untuk balasan saat Zare di-tag. Bukan privileged.
+    // Untuk balasan saat Z bot di-tag. Bukan privileged.
     GatewayIntentBits.GuildMessages,
   ],
 };

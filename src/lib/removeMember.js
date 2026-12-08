@@ -28,7 +28,7 @@ async function blockReason(interaction, user, { action, permission, isBanned }) 
   // Pre-ban: tidak ada role untuk dibandingkan.
   if (user.id === executor.id) return { reason: 'Nggak bisa ke diri sendiri.' };
   if (user.id === interaction.client.user.id) return { reason: 'Aku nggak bisa ngatur diriku sendiri.' };
-  if (!guild.members.me.permissions.has(permission)) return { reason: 'Zare belum punya izin untuk itu. Cek role Zare.' };
+  if (!guild.members.me.permissions.has(permission)) return { reason: 'Z bot belum punya izin untuk itu. Cek role Z bot.' };
   return { target: null };
 }
 
@@ -69,7 +69,7 @@ async function removeMember(interaction, user, { action, permission, reason, per
         .send(`Ralat: kamu batal ${done}.`)
         .catch((dmError) => logger.warn('Gagal mengirim DM ralat', dmError));
     }
-    return refuse(interaction, `Gagal ${action} ${name}. Cek izin dan posisi role Zare.`);
+    return refuse(interaction, `Gagal ${action} ${name}. Cek izin dan posisi role Z bot.`);
   }
 
   await logAction(interaction.client, {

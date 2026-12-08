@@ -9,7 +9,7 @@ module.exports = {
   once: true,
   async execute(client) {
     client.user.setActivity('/help', { type: ActivityType.Listening });
-    logger.info(`Zare online sebagai ${client.user.tag}`);
+    logger.info(`Z bot online sebagai ${client.user.tag}`);
     reminderScheduler.start(client);
     backupScheduler.start();
     await inviteService.recoverInterrupted(client);

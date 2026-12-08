@@ -1,7 +1,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('ping').setDescription('Cek Zare hidup atau nggak, plus latency'),
+  data: new SlashCommandBuilder().setName('ping').setDescription('Cek Z bot hidup atau nggak, plus latency'),
 
   async execute(interaction) {
     const response = await interaction.reply({ content: 'Ngukur...', withResponse: true });

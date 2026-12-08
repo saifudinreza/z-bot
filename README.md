@@ -1,4 +1,4 @@
-# Zare
+# Z bot
 
 Bot asisten server Discord untuk mabar Mobile Legends: ngajak teman lewat DM, buka lobby, dan ngurus member langsung dari HP lewat slash command.
 
@@ -35,16 +35,16 @@ Aksi moderasi dicatat di channel log.
 
 ### 🛠️ Umum
 
-`/tanya` atau tag `@Zare` (ngobrol dengan AI, lihat di bawah), `/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar).
+`/tanya` atau tag `@Z bot` (ngobrol dengan AI, lihat di bawah), `/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar).
 
-> Zare tidak punya fitur musik. Untuk musik, pakai bot musik terpisah.
+> Z bot tidak punya fitur musik. Untuk musik, pakai bot musik terpisah.
 
 ### 🤖 Ngobrol AI (opsional)
 
-`/tanya pertanyaan:...`, atau tag `@Zare` diikuti pertanyaan (balas pesan Zare juga bisa). Memakai paket gratis [Groq](https://console.groq.com/): isi `GROQ_API_KEY` di `.env`, lalu restart bot dan jalankan `npm run deploy`.
+`/tanya pertanyaan:...`, atau tag `@Z bot` diikuti pertanyaan (balas pesan Z bot juga bisa). Memakai paket gratis [Groq](https://console.groq.com/): isi `GROQ_API_KEY` di `.env`, lalu restart bot dan jalankan `npm run deploy`.
 
 - Maksimal 8 pertanyaan per orang per 10 menit.
-- Zare mengingat 4 tanya-jawab terakhir per channel selama 10 menit.
+- Z bot mengingat 4 tanya-jawab terakhir per channel selama 10 menit.
 - **Privasi:** pertanyaan, nama tampilan penanya, dan ingatan singkat tadi dikirim ke Groq. Pesan lain di server tidak dibaca.
 
 ## Tech stack
@@ -76,7 +76,7 @@ Aksi moderasi dicatat di channel log.
    ```
 
    Izin yang diminta: View Channels, Send Messages, Send Messages in Threads, Embed Links, Read Message History, Create Invite, Manage Roles, Manage Nicknames, Kick Members, Ban Members, Timeout Members.
-5. Di **Server Settings → Roles**, seret role Zare ke **atas** role member yang mau diatur.
+5. Di **Server Settings → Roles**, seret role Z bot ke **atas** role member yang mau diatur.
 
 ## Instalasi lokal
 
@@ -259,11 +259,11 @@ sudo systemctl start zare
 |---|---|
 | Windows: `npm install` / `npm ci` gagal di `node-gyp` | Pakai `npm ci --ignore-scripts`. `better-sqlite3` sudah membawa binary siap pakai, jadi tidak perlu compile. |
 | Slash command tidak muncul | Jalankan `npm run deploy`, cek `GUILD_ID`, lalu restart aplikasi Discord |
-| "Missing Permissions" | Cek izin role Zare, dan pastikan posisinya di atas role target |
+| "Missing Permissions" | Cek izin role Z bot, dan pastikan posisinya di atas role target |
 | Bot langsung mati: `... belum diisi di .env` | Isi variabel yang disebut |
 | Login gagal | Token salah atau sudah di-reset |
 | Error "disallowed intents" | Nyalakan **Server Members Intent** dan **Presence Intent** di Developer Portal |
-| DM ajakan tidak sampai | Orangnya menutup DM atau `/dm off`. Zare me-mention dia di channel sebagai gantinya. |
+| DM ajakan tidak sampai | Orangnya menutup DM atau `/dm off`. Z bot me-mention dia di channel sebagai gantinya. |
 | Service tidak jalan | `journalctl -u zare -n 50` |
 
 ## Lisensi dan kredit

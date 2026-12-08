@@ -59,7 +59,7 @@ function overviewEmbed(commands) {
     byCategory.set(command.category, lines);
   }
 
-  const title = 'Daftar command Zare';
+  const title = 'Daftar command Z bot';
   const description = '🔒 = khusus admin. Detail: `/help command:<nama>`';
   let fields = toFields(byCategory);
 
@@ -102,7 +102,7 @@ function detailEmbed(command) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('help')
-    .setDescription('Daftar command Zare dan cara pakainya')
+    .setDescription('Daftar command Z bot dan cara pakainya')
     .addStringOption((option) =>
       option.setName('command').setDescription('Lihat detail satu command').setAutocomplete(true),
     ),
