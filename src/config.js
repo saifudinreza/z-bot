@@ -5,7 +5,7 @@ const logger = require('./lib/logger');
 
 dotenv.config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
-const REQUIRED = ['DISCORD_TOKEN', 'CLIENT_ID', 'GUILD_ID'];
+const REQUIRED = ['DISCORD_TOKEN', 'CLIENT_ID'];
 
 const missing = REQUIRED.filter((name) => !process.env[name]?.trim());
 if (missing.length > 0) {
@@ -17,7 +17,9 @@ if (missing.length > 0) {
 module.exports = {
   token: process.env.DISCORD_TOKEN.trim(),
   clientId: process.env.CLIENT_ID.trim(),
-  guildId: process.env.GUILD_ID.trim(),
+  // Opsional, hanya untuk membersihkan command lama yang dulu didaftarkan per server.
+  guildId: process.env.GUILD_ID?.trim() || null,
+  // Cadangan channel log untuk server pemilik channel ini. Server lain pakai /setup log.
   logChannelId: process.env.LOG_CHANNEL_ID?.trim() || null,
   // Tambah intent hanya di fase yang membutuhkannya.
   // GuildMembers dan GuildPresences privileged: harus dinyalakan juga di Developer Portal.

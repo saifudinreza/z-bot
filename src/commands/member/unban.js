@@ -60,7 +60,7 @@ module.exports = {
     }
 
     banCache.delete(interaction.guild.id);
-    await logAction(interaction.client, { action: 'unban', executor: interaction.user, target: { id: userId } });
+    await logAction(interaction, { action: 'unban', executor: interaction.user, target: { id: userId } });
     await interaction.editReply(`✅ ${safeText(user.username)} sudah di-unban.`);
   },
 };

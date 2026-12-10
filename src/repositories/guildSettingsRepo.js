@@ -2,7 +2,7 @@
 const db = require('../lib/db');
 
 // Nama kolom masuk ke SQL, jadi hanya yang terdaftar di sini yang boleh.
-const COLUMNS = ['welcome_channel_id', 'welcome_message', 'auto_role_id', 'schedule_channel_id'];
+const COLUMNS = ['welcome_channel_id', 'welcome_message', 'auto_role_id', 'schedule_channel_id', 'log_channel_id'];
 
 const select = db.prepare('SELECT * FROM guild_settings WHERE guild_id = ?');
 const ensure = db.prepare('INSERT OR IGNORE INTO guild_settings (guild_id, updated_at) VALUES (?, ?)');

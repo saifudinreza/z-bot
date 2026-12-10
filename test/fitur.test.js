@@ -2,6 +2,7 @@
 process.env.DB_PATH = ':memory:';
 // Nilai palsu supaya test jalan tanpa .env.
 for (const name of ['DISCORD_TOKEN', 'CLIENT_ID', 'GUILD_ID']) process.env[name] ||= 'test';
+process.env.LOG_CHANNEL_ID ||= '900';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -202,4 +203,24 @@ test('jadwal tidak diklaim saat bot sedang dimatikan', async () => {
   const scheduleId = scheduleService.create(schedule, wib('2026-12-09T10:00:00'));
   await scheduleService.runDue({}, wib('2026-12-10T20:01:00'), () => true);
   assert.equal(scheduleRepo.claimRun(scheduleId, '2026-12-10'), true);
+});
+
+test('log moderasi: per server, LOG_CHANNEL_ID tidak bocor ke server lain', async () => {
+  const { logAction } = require('../src/lib/modLog');
+  const sent = [];
+  const channels = {
+    900: { guildId: id(1), send: async () => sent.push(900) },
+    901: { guildId: id(2), send: async () => sent.push(901) },
+  };
+  const client = { channels: { fetch: async (channelId) => channels[channelId] } };
+  const log = (guildId) =>
+    logAction({ client, guildId }, { action: 'kick', executor: { id: id(9) }, target: { id: id(8) } });
+
+  await log(id(1));
+  await log(id(2));
+  assert.deepEqual(sent, [900], 'server 2 tanpa /setup log tidak boleh menulis ke channel server 1');
+
+  guildSettingsRepo.set(id(2), { log_channel_id: '901' });
+  await log(id(2));
+  assert.deepEqual(sent, [900, 901]);
 });

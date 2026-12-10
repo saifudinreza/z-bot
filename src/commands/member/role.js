@@ -37,7 +37,7 @@ module.exports = {
     if (adding) await target.roles.add(role, reason);
     else await target.roles.remove(role, reason);
 
-    await logAction(interaction.client, {
+    await logAction(interaction, {
       action: adding ? 'roleAdd' : 'roleRemove',
       executor: interaction.user,
       target,

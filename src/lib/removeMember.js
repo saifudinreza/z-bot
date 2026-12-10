@@ -72,7 +72,7 @@ async function removeMember(interaction, user, { action, permission, reason, per
     return refuse(interaction, `Gagal ${action} ${name}. Cek izin dan posisi role Vexa.`);
   }
 
-  await logAction(interaction.client, {
+  await logAction(interaction, {
     action,
     executor: interaction.user,
     target: user,

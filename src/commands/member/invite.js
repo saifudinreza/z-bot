@@ -51,7 +51,7 @@ module.exports = {
 
     const duration = DURATIONS.find((d) => d.value === maxAge).name;
     const uses = maxUses ? `${maxUses} kali` : 'tak terbatas';
-    await logAction(interaction.client, {
+    await logAction(interaction, {
       action: 'invite',
       executor: interaction.user,
       details: [

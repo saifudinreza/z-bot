@@ -1,5 +1,6 @@
 const { Colors, EmbedBuilder } = require('discord.js');
 const config = require('../config');
+const guildSettingsRepo = require('../repositories/guildSettingsRepo');
 const logger = require('./logger');
 const { safeText } = require('./replies');
 
@@ -15,23 +16,30 @@ const ACTIONS = {
   invite: { title: '🔗 Invite dibuat', color: Colors.Blue },
 };
 
-let warned = false;
+const warned = new Set();
 
-// Cukup sekali, supaya console tidak penuh peringatan yang sama.
-function warnOnce(message, error) {
-  if (warned) return;
-  warned = true;
+// Cukup sekali per server, supaya console tidak penuh peringatan yang sama.
+function warnOnce(guildId, message, error) {
+  if (warned.has(guildId)) return;
+  warned.add(guildId);
   logger.warn(message, error);
+}
+
+// Channel log server ini: dari /setup log, atau LOG_CHANNEL_ID kalau channel itu milik server ini.
+async function findLogChannel(client, guildId) {
+  const id = guildSettingsRepo.get(guildId).log_channel_id;
+  if (id) return client.channels.fetch(id);
+  if (!config.logChannelId) return null;
+  const channel = await client.channels.fetch(config.logChannelId).catch(() => null);
+  return channel?.guildId === guildId ? channel : null;
 }
 
 // Dipanggil setelah aksi berhasil. Tidak pernah melempar error:
 // gagal mencatat tidak boleh membuat aksinya terlihat gagal.
-async function logAction(client, { action, executor, target, reason, details = [] }) {
+async function logAction(interaction, { action, executor, target, reason, details = [] }) {
   try {
     const { title, color } = ACTIONS[action];
     logger.info(`${title} oleh ${executor.id}${target ? ` ke ${target.id}` : ''}`);
-
-    if (!config.logChannelId) return warnOnce('LOG_CHANNEL_ID kosong, aksi hanya dicatat di console.');
 
     const fields = [];
     if (target) fields.push({ name: 'Target', value: `<@${target.id}> (${target.id})` });
@@ -45,10 +53,11 @@ async function logAction(client, { action, executor, target, reason, details = [
       .addFields(fields.map((f) => ({ name: f.name, value: String(f.value).slice(0, 1024) })))
       .setTimestamp();
 
-    const channel = await client.channels.fetch(config.logChannelId);
+    const channel = await findLogChannel(interaction.client, interaction.guildId);
+    if (!channel) return warnOnce(interaction.guildId, `Server ${interaction.guildId} belum punya channel log (/setup log).`);
     await channel.send({ embeds: [embed] });
   } catch (error) {
-    warnOnce('Gagal mengirim ke channel log. Cek LOG_CHANNEL_ID dan izin Vexa.', error);
+    warnOnce(interaction.guildId, 'Gagal mengirim ke channel log. Cek /setup log dan izin Vexa.', error);
   }
 }
 
