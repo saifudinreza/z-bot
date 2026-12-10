@@ -1,0 +1,8 @@
+// Landing page Vexa di Cloudflare Workers (gratis). Deploy: npm run deploy:landing
+{
+  "name": "vexa-bot",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "landing"
+  }
+}
