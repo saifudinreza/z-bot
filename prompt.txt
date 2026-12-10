@@ -1,2 +1,11 @@
-kerjakan issue fase 1 dengan urutan pengerjaannya seperti ini :
-1. buatkan github issuenya dulu untuk fase ini 
+kerjakan issue fase 7 dengan urutan pengerjaannya seperti ini :
+1. buatkan github issuenya dulu untuk fase ini
+2. buatkan branch khusus untuk pengerjaan fase ini 
+3. kemudian  kerjakan github issuenya
+4. kemudian commit dan buatkan PR nya
+5. kemudian riview PR tsb menggunakan model opus , jika ada hal yg perlu diimprove / ada kerentanan yg perlu diperbaiki tambahkan di komentar PR nya
+6. kemudia kerjakan improvement tadi menggunakan model sonnet lagi 
+7. jika sudah commit baru 
+8. push dan merge 
+9. hapus branch yg sudah dipush -> kembali ke branch main -> pull yg terbaru
+10. kalo sudah selesei hapus .md yg ada difolder issuesnya yg barusan  dikerjakan 
