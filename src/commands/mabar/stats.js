@@ -4,7 +4,7 @@ const { periodStart } = require('../../lib/wib');
 
 const PERIODS = { minggu: 'Minggu ini', bulan: 'Bulan ini', semua: 'Semua' };
 const MEDALS = ['🥇', '🥈', '🥉'];
-const COLOR = 0x5865f2;
+const COLOR = 0x8b5cf6;
 
 module.exports = {
   data: new SlashCommandBuilder()

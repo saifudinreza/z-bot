@@ -5,7 +5,7 @@ const { statusLabel } = require('../../lib/presence');
 const { refuse, safeText, NO_PERMISSION } = require('../../lib/replies');
 
 const PER_PAGE = 15;
-const COLOR = 0x5865f2;
+const COLOR = 0x8b5cf6;
 
 function roleList(member) {
   const roles = [...member.roles.cache.values()]

@@ -58,7 +58,7 @@ function overview(guildId) {
   const settings = guildSettingsRepo.get(guildId);
   const channel = (id) => (id ? `<#${id}>` : null);
   return new EmbedBuilder()
-    .setColor(0x5865f2)
+    .setColor(0x8b5cf6)
     .setTitle('Pengaturan Vexa')
     .addFields(
       { name: 'Channel sambutan', value: channel(settings.welcome_channel_id) ?? 'Mati' },

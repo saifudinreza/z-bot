@@ -13,7 +13,7 @@ const COOLDOWN_MS = 10 * 60 * 1000;
 // Batas per pengajak dalam jendela cooldown, supaya satu orang tidak bisa DM seisi server.
 const INVITER_QUOTA = 20;
 const EXPIRY_MS = 3 * 60 * 60 * 1000;
-const COLOR = 0x5865f2;
+const COLOR = 0x8b5cf6;
 
 const STATUS = {
   gas: { icon: '✅', label: 'Gas', summary: 'gas' },

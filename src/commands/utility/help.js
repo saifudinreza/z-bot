@@ -6,7 +6,7 @@ const CATEGORY_LABELS = {
   mabar: '🎮 Mabar',
 };
 const FIELD_LIMIT = 1024;
-const COLOR = 0x5865f2;
+const COLOR = 0x8b5cf6;
 // Batas Discord 6000 karakter per embed, disisakan sedikit ruang.
 const EMBED_LIMIT = 5900;
 
