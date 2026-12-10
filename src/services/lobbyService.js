@@ -13,7 +13,7 @@ function renderLobby(lobbyId) {
     `${i + 1}. ${members[i] ? mention(members[i]) : '*kosong*'}`,
   );
   const embed = new EmbedBuilder()
-    .setColor(closed ? 0x99aab5 : lobby.status === 'full' ? 0x57f287 : 0x5865f2)
+    .setColor(closed ? 0x99aab5 : lobby.status === 'full' ? 0x57f287 : 0x8b5cf6)
     .setTitle(`🎮 Lobby ${lobby.mode}, ${safeText(lobby.time_text)}${closed ? ' (Ditutup)' : ''}`.slice(0, 256))
     .setDescription(
       [`Host: ${mention(lobby.host_id)}`, '', ...slots, '', `**${members.length}/${lobby.slots} slot**`].join('\n'),

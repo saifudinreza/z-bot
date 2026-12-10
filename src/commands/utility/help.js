@@ -6,7 +6,7 @@ const CATEGORY_LABELS = {
   mabar: '🎮 Mabar',
 };
 const FIELD_LIMIT = 1024;
-const COLOR = 0x5865f2;
+const COLOR = 0x8b5cf6;
 // Batas Discord 6000 karakter per embed, disisakan sedikit ruang.
 const EMBED_LIMIT = 5900;
 
@@ -59,7 +59,7 @@ function overviewEmbed(commands) {
     byCategory.set(command.category, lines);
   }
 
-  const title = 'Daftar command Zare';
+  const title = 'Daftar command Vexa';
   const description = '🔒 = khusus admin. Detail: `/help command:<nama>`';
   let fields = toFields(byCategory);
 
@@ -102,7 +102,7 @@ function detailEmbed(command) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('help')
-    .setDescription('Daftar command Zare dan cara pakainya')
+    .setDescription('Daftar command Vexa dan cara pakainya')
     .addStringOption((option) =>
       option.setName('command').setDescription('Lihat detail satu command').setAutocomplete(true),
     ),

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vexa bot mabar</title>
+<meta name="claude:search" content="Landing page untuk Vexa, bot Discord yang membantu ngajak teman mabar lewat DM, buka lobby, dan merekap siapa yang ikut. Halaman gelap bernuansa ungu dengan contoh tampilan Discord, bagian masalah, solusi, daftar fitur, dan tombol untuk menambahkan bot ke server.">
+<link rel="icon" href="avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: landing page komunitas gamer, percaya diri tapi rapi
+   IDEA layar Discord sungguhan: halaman berperilaku seperti obrolan server yang sedang ngajak mabar
+   PICTURE mock Discord besar: /ajak rank diketik, DM ajakan dengan tombol, rekap di channel yang terisi
+   COLOUR malam ungu dari logo #110c20, violet #8b5cf6 dominan, cyan #5ee6f0 aksen, hijau Gas untuk aksi
+   TYPE Chakra Petch (huruf HUD game) + Plus Jakarta Sans
+   LAYOUT laptop: judul melintang di atas, mock lebar di bawahnya; ponsel: judul, mock, tombol */
+:root{color-scheme:dark;--bg:#110c20;--bg2:#181130;--panel:#1f1838;--line:#33295a;--ink:#f3f0ff;--mute:#b5aad6;--vio:#8b5cf6;--vio2:#a78bfa;--cy:#5ee6f0;--gas:#23a55a;--nanti:#5865f2;--no:#da373c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:"Chakra Petch","Plus Jakarta Sans",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.6vw,64px)}
+h2{font-size:clamp(30px,3.6vw,44px)}
+h3{font-size:21px}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+code,.cmd{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .15s,background .15s}
+.btn:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.btn.main{background:var(--vio);color:#fff;box-shadow:0 0 0 1px #b9a2ff55 inset}
+.btn.main:hover{background:#7a48f0;transform:translateY(-1px)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--vio2)}
+.btn svg{width:22px;height:22px;flex:none}
+
+nav{position:sticky;top:0;z-index:5;background:#110c20e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px "Chakra Petch",sans-serif;text-decoration:none;margin-right:auto}
+.brand img{width:38px;height:38px;border-radius:10px}
+nav .links{display:flex;gap:22px;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--mute);font-weight:500;padding:10px 0}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:42px;padding:0 16px}
+
+.hero{background:radial-gradient(900px 420px at 80% 0%,#3b2280 0%,transparent 70%),var(--bg)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:44px}
+.hero .top p{margin-top:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.facts div{border-left:2px solid var(--vio);padding-left:14px}
+.facts b{display:block;font:700 30px "Chakra Petch",sans-serif;color:var(--cy)}
+.facts span{color:var(--mute);font-size:14px}
+
+.discord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#2b2d31;border-radius:16px;overflow:hidden;border:1px solid #3f4147;box-shadow:0 30px 80px -30px #000}
+.pane{padding:22px;display:flex;flex-direction:column;gap:14px;color:#dbdee1}
+.pane+.pane{background:#313338;border-left:1px solid #1e1f22}
+.ph{display:flex;align-items:center;gap:8px;font-weight:700;color:#f2f3f5;padding-bottom:12px;border-bottom:1px solid #1e1f22;font-size:15px}
+.ph i{font-style:normal;color:#80848e;font-size:20px;font-weight:500}
+.msg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.av img{width:40px;height:40px;border-radius:50%}
+.who{font-weight:700;color:#f2f3f5;font-size:15px}
+.who small{font-weight:500;color:#949ba4;font-size:13px;margin-left:6px}
+.tag{background:#5865f2;color:#fff;font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.typed{background:#383a40;border-radius:8px;padding:12px 14px;font-size:14px;color:#dbdee1;overflow-wrap:anywhere}
+.typed b{color:#c9cdfb;background:#5865f233;border-radius:4px;padding:0 3px}
+.typed em{font-style:normal;color:#949ba4}
+.embed{border-left:4px solid var(--vio);background:#2b2d31;border-radius:4px;padding:12px 14px;margin-top:6px;font-size:14px}
+.pane+.pane .embed{background:#2b2d31}
+.embed h4{margin:0 0 6px;font-size:15px;color:#f2f3f5}
+.embed .foot{font-size:12px;color:#949ba4;margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns span{padding:7px 16px;border-radius:4px;color:#fff;font-weight:500;font-size:14px}
+.g{background:var(--gas)}.n{background:var(--nanti)}.x{background:var(--no)}
+.rows{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.rows li{display:flex;gap:8px;align-items:baseline}
+.rows .m{color:#c9cdfb;background:#5865f226;border-radius:3px;padding:0 3px}
+.sum{margin-top:8px;color:#b5bac1}
+.flip .b{display:none}
+.on .flip .a{display:none}.on .flip .b{display:inline}
+.press{transition:box-shadow .3s}
+.on .press{box-shadow:0 0 0 3px #fff}
+
+.problem{background:var(--bg2);border-block:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.pains{display:grid;gap:14px}
+.pain{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.pain svg{width:52px;height:52px}
+.pain p{color:var(--mute);margin-top:6px}
+.chat{margin-top:28px;background:#2b2d31;border-radius:14px;padding:18px;display:grid;gap:10px;font-size:14px;color:#dbdee1;border:1px solid #3f4147}
+.chat .r{color:#949ba4;font-size:12px;text-align:right}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px;position:relative}
+.steps::before{content:"";position:absolute;left:8%;right:8%;top:36px;height:2px;background:linear-gradient(90deg,var(--vio),var(--cy))}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.dot{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--vio);margin:-58px 0 14px}
+.dot svg{width:34px;height:34px}
+.step p{color:var(--mute);margin-top:8px}
+.step code{display:inline-block;margin-top:12px;background:#0b0816;border:1px solid var(--line);padding:4px 10px;border-radius:6px;color:var(--cy)}
+
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card.big{grid-column:span 2;background:linear-gradient(160deg,#2a1d55,var(--panel) 70%)}
+.card p{color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.chips code{background:#0b0816;border:1px solid var(--line);padding:3px 9px;border-radius:6px;color:var(--vio2);white-space:nowrap}
+.note{margin-top:22px;color:var(--mute);font-size:14px}
+
+.final{background:var(--vio);color:#fff;text-align:left}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.final img{width:clamp(120px,16vw,200px);border-radius:28px;box-shadow:0 20px 50px -20px #0008}
+.final .in{display:flex;gap:28px;align-items:center}
+.final p{margin-top:12px;font-size:18px;color:#efe9ff;max-width:52ch}
+.final .btn{background:#fff;color:#2b1670;min-height:56px;font-size:17px}
+.final .btn:hover{transform:translateY(-1px);background:#f1ecff}
+.final small{display:block;margin-top:10px;color:#e4dcff;font-size:13px}
+
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:center}
+footer .brand{font-size:18px;color:var(--ink)}
+footer .brand img{width:28px;height:28px;border-radius:8px}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+
+@media(max-width:900px){
+.hero .top,.grid2{grid-template-columns:minmax(0,1fr)}
+.discord{grid-template-columns:minmax(0,1fr)}
+.pane+.pane{border-left:0;border-top:1px solid #1e1f22}
+.card.big{grid-column:auto}
+.final .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+nav .links{display:none}
+.steps{grid-template-columns:minmax(0,1fr);gap:40px}
+.steps::before{left:35px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:linear-gradient(180deg,var(--vio),var(--cy))}}
+@media(max-width:600px){
+.facts b{font-size:24px}
+.final .in{flex-direction:column;align-items:flex-start}
+.btn{white-space:normal}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9 0 13.6.3 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 11.9 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.4-5.2-.7-9.7-3.5-13.7ZM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></symbol>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="avatar.png" alt="">Vexa</a>
+    <div class="links">
+      <a href="#masalah">Masalah</a>
+      <a href="#solusi">Solusi</a>
+      <a href="#fitur">Fitur</a>
+    </div>
+    <a class="btn main invite" href="#"><svg><use href="#discord"/></svg>Tambah ke Discord</a>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Ngajak mabar sekali ketik, squad langsung kumpul.</h1>
+        <p class="lead">Vexa ngirim DM ajakan ke teman-temanmu. Mereka tinggal pencet <b>Gas</b>, <b>Nanti</b>, atau <b>Nggak bisa</b>, dan semua jawaban direkap otomatis di channel.</p>
+        <div class="cta">
+          <a class="btn main invite" href="#"><svg><use href="#discord"/></svg>Tambah Vexa ke server</a>
+          <a class="btn ghost" href="#fitur">Lihat fitur</a>
+        </div>
+      </div>
+      <div class="facts">
+        <div><b>3</b><span>mode ajakan: Rank, Classic, Brawl</span></div>
+        <div><b>15 mnt</b><span>yang jawab Nanti diingatkan lagi</span></div>
+        <div><b>10</b><span>teman sekali ajak, aman dari spam</span></div>
+      </div>
+    </div>
+
+    <div class="discord" role="img" aria-label="Contoh: perintah /ajak rank, DM ajakan dengan tombol Gas, Nanti, Nggak bisa, dan rekap jawaban di channel">
+      <div class="pane">
+        <div class="ph"><i>#</i>mabar</div>
+        <div class="msg">
+          <div class="av" style="background:#e67e22">R</div>
+          <div>
+            <div class="who">Rizky</div>
+            <div class="typed"><b>/ajak rank</b> teman: <span class="m">@Budi</span> <span class="m">@Andi</span> <span class="m">@Sari</span> <span class="m">@Dimas</span> jam: 20.00 <em>pesan: push mythic malam ini</em></div>
+          </div>
+        </div>
+        <div class="msg">
+          <div class="av"><img src="avatar.png" alt=""></div>
+          <div>
+            <div class="who">Vexa<span class="tag">APP</span><small>Hari ini 19.42</small></div>
+            <div class="embed">
+              <h4>Ajakan mabar dari Rizky: Rank, 20.00</h4>
+              <ul class="rows">
+                <li>✅ <span class="m">@Budi</span> Gas</li>
+                <li>⏰ <span class="m">@Andi</span> Nanti</li>
+                <li class="flip"><span class="a">⏳ <span class="m">@Sari</span> Belum jawab</span><span class="b">✅ <span class="m">@Sari</span> Gas</span></li>
+                <li>❌ <span class="m">@Dimas</span> Nggak bisa</li>
+              </ul>
+              <div class="sum flip"><span class="a">1 gas · 1 nanti · 1 nggak bisa · 1 belum jawab</span><span class="b">2 gas · 1 nanti · 1 nggak bisa</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="ph"><i>@</i>Pesan langsung ke Sari</div>
+        <div class="msg">
+          <div class="av"><img src="avatar.png" alt=""></div>
+          <div>
+            <div class="who">Vexa<span class="tag">APP</span><small>Hari ini 19.42</small></div>
+            <div class="embed">
+              <h4>Ajakan Mabar!</h4>
+              <p><b>Rizky</b> ngajak kamu mabar <b>Rank</b> jam <b>20.00</b>. Gas?</p>
+              <p style="margin-top:8px">💬 push mythic malam ini</p>
+              <div class="foot">Dari server Warung Mabar · Nggak mau diajak lewat DM? Ketik /dm off di server.</div>
+            </div>
+            <div class="btns"><span class="g press">Gas</span><span class="n">Nanti</span><span class="x">Nggak bisa</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band problem" id="masalah">
+  <div class="wrap grid2">
+    <div>
+      <h2>Ngajak mabar di grup itu capek.</h2>
+      <p class="lead" style="margin-top:16px">Semua pernah ngalamin: niatnya main jam 8, jam 9 masih nunggu orang kelima.</p>
+      <div class="chat" aria-label="Contoh obrolan grup yang sepi">
+        <div class="msg"><div class="av" style="background:#e67e22">R</div><div><div class="who">Rizky<small>19.02</small></div>mabar rank yuk jam 8, kurang 4</div></div>
+        <div class="msg"><div class="av" style="background:#e67e22">R</div><div><div class="who">Rizky<small>19.31</small></div>woi ada yang on?</div></div>
+        <div class="msg"><div class="av" style="background:#1abc9c">A</div><div><div class="who">Andi<small>20.14</small></div>eh baru liat, masih kurang?</div></div>
+        <div class="r">Dibaca 12 orang</div>
+      </div>
+    </div>
+    <div class="pains">
+      <div class="pain">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="8" width="44" height="30" rx="8" fill="#33295a"/><path d="M14 38v8l10-8" fill="#33295a"/><circle cx="17" cy="23" r="3" fill="#b5aad6"/><circle cx="26" cy="23" r="3" fill="#b5aad6"/><circle cx="35" cy="23" r="3" fill="#b5aad6"/></svg>
+        <div><h3>Pesannya tenggelam</h3><p>"Mabar yuk" ketimbun meme dan obrolan lain. Banyak yang baca, sedikit yang bales.</p></div>
+      </div>
+      <div class="pain">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="#33295a"/><path d="M20 20a6 6 0 1 1 8 5.6c-1.5.6-2 1.6-2 3.4" stroke="#5ee6f0" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="26" cy="36" r="2.4" fill="#5ee6f0"/></svg>
+        <div><h3>Nggak jelas siapa yang ikut</h3><p>Harus nanya satu per satu lewat chat pribadi, terus nyatet sendiri siapa yang udah oke.</p></div>
+      </div>
+      <div class="pain">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="18" fill="#33295a"/><path d="M26 18v10l7 5" stroke="#a78bfa" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M10 12l6-5M42 12l-6-5" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <div><h3>"Nanti" yang nggak pernah datang</h3><p>Yang bilang nanti nyusul sering lupa, dan kamu nggak enak nge-chat berkali-kali.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="solusi">
+  <div class="wrap">
+    <h2>Biar Vexa yang ngurus ngajaknya.</h2>
+    <p class="lead" style="margin-top:16px">Satu command dari HP, Vexa yang DM, nagih jawaban, dan ngingetin. Kamu tinggal lihat rekapnya.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="dot"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="28" height="20" rx="4" fill="none" stroke="#a78bfa" stroke-width="2.5"/><path d="M10 14l4 3-4 3M18 21h6" stroke="#5ee6f0" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+        <h3>Pilih mode, tag teman</h3>
+        <p>Ketik <b>/ajak</b> lalu pilih <b>rank</b>, <b>classic</b>, atau <b>brawl</b>. Tag temannya, isi jam kalau perlu.</p>
+        <code>/ajak brawl teman:@Budi @Andi</code>
+      </div>
+      <div class="step">
+        <div class="dot"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="8" width="26" height="18" rx="3" fill="none" stroke="#a78bfa" stroke-width="2.5"/><path d="M4 10l13 9 13-9" stroke="#5ee6f0" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg></div>
+        <h3>Teman dapat DM</h3>
+        <p>Ajakan masuk ke DM masing-masing, lengkap dengan tombol <b>Gas</b>, <b>Nanti</b>, <b>Nggak bisa</b>. Satu pencetan, beres.</p>
+        <code>Gas · Nanti · Nggak bisa</code>
+      </div>
+      <div class="step">
+        <div class="dot"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M7 18l6 6 14-14" stroke="#5ee6f0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Rekap muncul di channel</h3>
+        <p>Semua jawaban terkumpul di satu pesan yang terus diperbarui. Yang pilih Nanti diingatkan 15 menit kemudian.</p>
+        <code>2 gas · 1 nanti · 1 nggak bisa</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band problem" id="fitur">
+  <div class="wrap">
+    <h2>Semua yang dibutuhin server mabar.</h2>
+    <p class="lead" style="margin-top:16px">Dari ngajak teman sampai ngurus member, semuanya lewat slash command yang enak dipakai dari HP.</p>
+    <div class="feat">
+      <div class="card big">
+        <h3>Ajak lewat DM, per mode</h3>
+        <p>Pilih langsung mode mainnya. Jawaban direkap di channel, teman yang DM-nya tertutup otomatis di-mention di channel sebagai gantinya.</p>
+        <div class="chips"><code>/ajak rank</code><code>/ajak classic</code><code>/ajak brawl</code></div>
+      </div>
+      <div class="card">
+        <h3>Squad langganan</h3>
+        <p>Simpan teman yang sering main bareng, ajak semuanya sekaligus pakai satu nama squad.</p>
+        <div class="chips"><code>/squad simpan</code><code>/squad ajak</code></div>
+      </div>
+      <div class="card">
+        <h3>Lobby terbuka</h3>
+        <p>Umumkan lobby dengan slot terbatas. Siapa cepat pencet <b>Ikut</b>, dia yang dapat tempat.</p>
+        <div class="chips"><code>/lobby</code></div>
+      </div>
+      <div class="card">
+        <h3>Jadwal mabar rutin</h3>
+        <p>Pengumuman otomatis tiap malam Jumat, Sabtu, atau Minggu. Nggak perlu ngingetin manual lagi.</p>
+        <div class="chips"><code>/jadwal tambah</code><code>/jadwal list</code></div>
+      </div>
+      <div class="card">
+        <h3>Statistik mabar</h3>
+        <p>Lihat siapa yang paling rajin ikut, dan cek statistikmu sendiri.</p>
+        <div class="chips"><code>/stats top</code><code>/stats aku</code></div>
+      </div>
+      <div class="card">
+        <h3>Ngobrol dengan AI</h3>
+        <p>Tag Vexa atau pakai /tanya buat nanya apa aja, dari build hero sampai obrolan santai.</p>
+        <div class="chips"><code>/tanya</code><code>@Vexa</code></div>
+      </div>
+      <div class="card">
+        <h3>Atur member dari HP</h3>
+        <p>Role, nickname, timeout, kick, dan ban dengan konfirmasi. Semua aksi tercatat di channel log.</p>
+        <div class="chips"><code>/role</code><code>/timeout</code><code>/kick</code><code>/ban</code></div>
+      </div>
+      <div class="card">
+        <h3>Sambutan dan auto role</h3>
+        <p>Member baru disambut otomatis dan langsung dapat role. Cukup atur sekali.</p>
+        <div class="chips"><code>/setup</code><code>/online</code></div>
+      </div>
+      <div class="card">
+        <h3>Anti-spam bawaan</h3>
+        <p>Maksimal 10 orang per ajakan dan 20 orang per 10 menit. Yang nggak mau diajak cukup ketik /dm off.</p>
+        <div class="chips"><code>/dm off</code><code>/dm on</code></div>
+      </div>
+    </div>
+    <p class="note">Ketik <code>/help</code> di server untuk daftar command lengkap.</p>
+  </div>
+</section>
+
+<section class="band final" id="tambah">
+  <div class="wrap">
+    <div class="in">
+      <img src="avatar.png" alt="Logo Vexa">
+      <div>
+        <h2>Malam ini mabar, tanpa drama nunggu orang.</h2>
+        <p>Tambahkan Vexa ke server Discord kamu, lalu coba <b>/ajak rank</b> ke teman-temanmu.</p>
+      </div>
+    </div>
+    <div>
+      <a class="btn invite" href="#"><svg><use href="#discord"/></svg>Tambah ke Discord</a>
+      <small>Perlu izin Kelola Server di server tujuan.</small>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="avatar.png" alt="">Vexa</a>
+    <a href="#masalah">Masalah</a>
+    <a href="#solusi">Solusi</a>
+    <a href="#fitur">Fitur</a>
+    <a class="invite" href="#">Tambah ke Discord</a>
+    <span>Lisensi MIT</span>
+  </div>
+</footer>
+
+<script>
+{
+  // Ganti CLIENT_ID kalau pakai aplikasi bot sendiri.
+  const CLIENT_ID = '1579458891551342632';
+  const PERMISSIONS = '1374792272903';
+  const url = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&scope=bot+applications.commands&permissions=${PERMISSIONS}`;
+  for (const a of document.querySelectorAll('a.invite')) {
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+  }
+  // Rekap di contoh berubah saat Sari pencet Gas.
+  const demo = document.querySelector('.discord');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) demo.classList.add('on');
+  else setInterval(() => demo.classList.toggle('on'), 3000);
+}
+</script>
+</body>
+</html>

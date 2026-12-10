@@ -3,7 +3,7 @@ const { PermissionFlagsBits, RESTJSONErrorCodes } = require('discord.js');
 const allow = { ok: true, reason: '' };
 const deny = (reason) => ({ ok: false, reason });
 
-// Flag bawaan discord.js per aksi, plus izin Zare yang dibutuhkan.
+// Flag bawaan discord.js per aksi, plus izin Vexa yang dibutuhkan.
 // `manageable` hanya mengecek hierarki, jadi izin nick dan role dicek terpisah.
 const ACTION_RULES = {
   kick: { flag: 'kickable', permission: PermissionFlagsBits.KickMembers },
@@ -24,16 +24,16 @@ function checkMemberAction(executor, target, action) {
     return deny('Role dia setara atau lebih tinggi dari kamu.');
   }
   if (target.roles.highest.comparePositionTo(me.roles.highest) >= 0) {
-    return deny('Role dia lebih tinggi dari role Zare. Naikkan role Zare di Server Settings.');
+    return deny('Role dia lebih tinggi dari role Vexa. Naikkan role Vexa di Server Settings.');
   }
 
   const rule = ACTION_RULES[action];
   if (!rule) throw new Error(`Aksi tidak dikenal: ${action}`);
-  if (!me.permissions.has(rule.permission)) return deny('Zare belum punya izin untuk itu. Cek role Zare.');
+  if (!me.permissions.has(rule.permission)) return deny('Vexa belum punya izin untuk itu. Cek role Vexa.');
   if (action === 'timeout' && target.permissions.has(PermissionFlagsBits.Administrator)) {
     return deny('Dia punya izin Administrator, jadi nggak bisa di-timeout.');
   }
-  if (!target[rule.flag]) return deny('Discord nggak ngizinin Zare ngatur dia.');
+  if (!target[rule.flag]) return deny('Discord nggak ngizinin Vexa ngatur dia.');
   return allow;
 }
 
@@ -42,7 +42,7 @@ function checkRoleAction(executor, role) {
   if (role.id === role.guild.id) return deny('Role @everyone nggak bisa diatur.');
   if (role.managed) return deny('Role itu dikelola integrasi/bot, nggak bisa dikasih manual.');
   if (role.comparePositionTo(me.roles.highest) >= 0) {
-    return deny('Role itu setara atau lebih tinggi dari role Zare.');
+    return deny('Role itu setara atau lebih tinggi dari role Vexa.');
   }
   if (!isOwner(executor) && role.comparePositionTo(executor.roles.highest) >= 0) {
     return deny('Role itu setara atau lebih tinggi dari role kamu.');
@@ -67,7 +67,7 @@ async function fetchMember(guild, userId) {
 
 // Alasan untuk Audit Log Discord, supaya admin aslinya terlihat. Batas Discord 512.
 function auditReason(user, reason) {
-  return `oleh ${user.username} via Zare${reason ? `: ${reason}` : ''}`.slice(0, 512);
+  return `oleh ${user.username} via Vexa${reason ? `: ${reason}` : ''}`.slice(0, 512);
 }
 
 module.exports = { checkMemberAction, checkRoleAction, hasPermission, fetchMember, auditReason };

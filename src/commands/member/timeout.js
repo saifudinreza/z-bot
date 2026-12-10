@@ -43,7 +43,7 @@ module.exports = {
     await interaction.deferReply();
     const updated = await target.timeout(duration || null, auditReason(interaction.user, reason));
 
-    await logAction(interaction.client, {
+    await logAction(interaction, {
       action: duration ? 'timeout' : 'untimeout',
       executor: interaction.user,
       target,

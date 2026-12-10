@@ -13,7 +13,7 @@ const COOLDOWN_MS = 10 * 60 * 1000;
 // Batas per pengajak dalam jendela cooldown, supaya satu orang tidak bisa DM seisi server.
 const INVITER_QUOTA = 20;
 const EXPIRY_MS = 3 * 60 * 60 * 1000;
-const COLOR = 0x5865f2;
+const COLOR = 0x8b5cf6;
 
 const STATUS = {
   gas: { icon: '✅', label: 'Gas', summary: 'gas' },
@@ -248,7 +248,7 @@ function summarize({ results, recapPosted }) {
     );
   }
   if (skipped > 0) parts.push(`${skipped} orang dilewati karena baru diajak kurang dari 10 menit lalu.`);
-  if (!recapPosted) parts.push('Rekap gagal dikirim ke channel ini, cek izin Zare ya.');
+  if (!recapPosted) parts.push('Rekap gagal dikirim ke channel ini, cek izin Vexa ya.');
   return parts.join(' ');
 }
 

@@ -101,4 +101,7 @@ module.exports = [
     last_run_date TEXT
   );
   `,
+  `
+  ALTER TABLE guild_settings ADD COLUMN log_channel_id TEXT;
+  `,
 ];

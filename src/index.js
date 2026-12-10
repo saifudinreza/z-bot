@@ -6,7 +6,7 @@ const { createShutdown, waitAtMost } = require('./lib/shutdown');
 
 const client = new Client({
   intents: config.intents,
-  // Default aman: pesan Zare tidak mem-ping siapa pun kecuali diizinkan per pesan.
+  // Default aman: pesan Vexa tidak mem-ping siapa pun kecuali diizinkan per pesan.
   allowedMentions: { parse: [] },
 });
 

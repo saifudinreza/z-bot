@@ -31,12 +31,12 @@ const DANGEROUS_PERMISSIONS = [
   'BypassSlowmode',
 ];
 
-// executor = admin yang mengatur, atau Zare sendiri saat member baru masuk.
+// executor = admin yang mengatur, atau Vexa sendiri saat member baru masuk.
 function checkAutoRole(executor, role) {
   const check = checkRoleAction(executor, role);
   if (!check.ok) return check;
   if (!role.guild.members.me.permissions.has(PermissionFlagsBits.ManageRoles)) {
-    return { ok: false, reason: 'Zare belum punya izin Manage Roles.' };
+    return { ok: false, reason: 'Vexa belum punya izin Manage Roles.' };
   }
   if (DANGEROUS_PERMISSIONS.some((name) => role.permissions.has(PermissionFlagsBits[name], false))) {
     return { ok: false, reason: 'Role itu punya izin moderasi/admin, bahaya kalau dikasih otomatis.' };
@@ -62,7 +62,7 @@ async function sendWelcome(member, settings) {
       allowedMentions: { users: [member.id] },
     });
   } catch (error) {
-    logger.warn(`Gagal mengirim sambutan untuk ${member.id}. Cek channel dan izin Zare.`, error);
+    logger.warn(`Gagal mengirim sambutan untuk ${member.id}. Cek channel dan izin Vexa.`, error);
   }
 }
 
@@ -73,7 +73,7 @@ async function giveAutoRole(member, settings) {
     if (!role) return logger.warn('Auto role sudah dihapus. Atur ulang lewat /setup autorole.');
     const check = checkAutoRole(member.guild.members.me, role);
     if (!check.ok) return logger.warn(`Auto role tidak diberikan: ${check.reason}`);
-    await member.roles.add(role, 'Auto role member baru via Zare');
+    await member.roles.add(role, 'Auto role member baru via Vexa');
   } catch (error) {
     logger.warn(`Gagal memberi auto role ke ${member.id}`, error);
   }

@@ -9,6 +9,7 @@ const RESET = {
   sambutan: { welcome_channel_id: null, welcome_message: null },
   autorole: { auto_role_id: null },
   jadwal: { schedule_channel_id: null },
+  log: { log_channel_id: null },
 };
 
 const channelOption = (option) =>
@@ -20,7 +21,7 @@ const channelOption = (option) =>
 
 const data = new SlashCommandBuilder()
   .setName('setup')
-  .setDescription('Pengaturan Zare di server ini')
+  .setDescription('Pengaturan Vexa di server ini')
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .addSubcommand((sub) =>
     sub
@@ -40,6 +41,9 @@ const data = new SlashCommandBuilder()
   .addSubcommand((sub) =>
     sub.setName('jadwal').setDescription('Channel pengumuman jadwal mabar').addChannelOption(channelOption),
   )
+  .addSubcommand((sub) =>
+    sub.setName('log').setDescription('Channel catatan aksi moderasi').addChannelOption(channelOption),
+  )
   .addSubcommand((sub) => sub.setName('lihat').setDescription('Lihat semua pengaturan'))
   .addSubcommand((sub) =>
     sub
@@ -58,8 +62,8 @@ function overview(guildId) {
   const settings = guildSettingsRepo.get(guildId);
   const channel = (id) => (id ? `<#${id}>` : null);
   return new EmbedBuilder()
-    .setColor(0x5865f2)
-    .setTitle('Pengaturan Zare')
+    .setColor(0x8b5cf6)
+    .setTitle('Pengaturan Vexa')
     .addFields(
       { name: 'Channel sambutan', value: channel(settings.welcome_channel_id) ?? 'Mati' },
       { name: 'Pesan sambutan', value: (settings.welcome_message || DEFAULT_MESSAGE).slice(0, 1024) },
@@ -68,6 +72,7 @@ function overview(guildId) {
         name: 'Channel jadwal mabar',
         value: channel(settings.schedule_channel_id) ?? 'Ikut channel tempat jadwal dibuat',
       },
+      { name: 'Channel log moderasi', value: channel(settings.log_channel_id) ?? 'Mati' },
     );
 }
 
@@ -112,6 +117,11 @@ module.exports = {
     if (sub === 'jadwal') {
       guildSettingsRepo.set(guildId, { schedule_channel_id: channel.id });
       return reply(`✅ Pengumuman jadwal mabar dikirim ke ${channel}.`);
+    }
+
+    if (sub === 'log') {
+      guildSettingsRepo.set(guildId, { log_channel_id: channel.id });
+      return reply(`✅ Aksi moderasi dicatat di ${channel}.`);
     }
 
     guildSettingsRepo.set(guildId, {

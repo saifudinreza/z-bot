@@ -30,7 +30,7 @@ module.exports = {
       .map(({ name, matches }) => ({ name: `${name} (${matches.length})`, value: lines(matches) }));
 
     const embed = new EmbedBuilder()
-      .setColor(0x5865f2)
+      .setColor(0x8b5cf6)
       .setTitle('Siapa yang online')
       .setFooter({ text: '🎮 = kedeteksi main Mobile Legends (main dari HP sering nggak kedeteksi)' });
     if (fields.length > 0) embed.addFields(fields);

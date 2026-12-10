@@ -4,7 +4,7 @@ const dmSettingsRepo = require('../../repositories/dmSettingsRepo');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('dm')
-    .setDescription('Atur DM ajakan mabar dari Zare')
+    .setDescription('Atur DM ajakan mabar dari Vexa')
     .addSubcommand((sub) => sub.setName('off').setDescription('Berhenti terima DM ajakan'))
     .addSubcommand((sub) => sub.setName('on').setDescription('Terima DM ajakan lagi'))
     .addSubcommand((sub) => sub.setName('status').setDescription('Lihat pengaturan DM kamu')),
@@ -17,7 +17,7 @@ module.exports = {
     if (sub === 'off') {
       dmSettingsRepo.setDmEnabled(userId, false);
       content =
-        'Oke, kamu nggak akan dapat DM ajakan dari Zare lagi. Kalau ada yang ngajak, kamu di-mention di channel aja. Jadwal mabar rutin juga nggak akan mention kamu.';
+        'Oke, kamu nggak akan dapat DM ajakan dari Vexa lagi. Kalau ada yang ngajak, kamu di-mention di channel aja. Jadwal mabar rutin juga nggak akan mention kamu.';
     } else if (sub === 'on') {
       dmSettingsRepo.setDmEnabled(userId, true);
       content = 'Siap, DM ajakan aktif lagi.';

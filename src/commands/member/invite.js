@@ -40,7 +40,7 @@ module.exports = {
       return refuse(interaction, 'Kamu nggak punya izin bikin invite di channel itu.');
     }
     if (!channel.permissionsFor(interaction.guild.members.me)?.has(NEEDED)) {
-      return refuse(interaction, 'Zare belum punya izin bikin invite di channel itu.');
+      return refuse(interaction, 'Vexa belum punya izin bikin invite di channel itu.');
     }
 
     const maxAge = interaction.options.getInteger('durasi') ?? 86_400;
@@ -51,7 +51,7 @@ module.exports = {
 
     const duration = DURATIONS.find((d) => d.value === maxAge).name;
     const uses = maxUses ? `${maxUses} kali` : 'tak terbatas';
-    await logAction(interaction.client, {
+    await logAction(interaction, {
       action: 'invite',
       executor: interaction.user,
       details: [

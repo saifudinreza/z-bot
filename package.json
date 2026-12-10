@@ -3,14 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Zare, bot asisten server Discord untuk mabar",
+  "description": "Vexa, bot asisten server Discord untuk mabar",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "deploy": "node src/deploy-commands.js",
-    "test": "node --test"
+    "test": "node --test",
+    "deploy:landing": "npx wrangler@4 pages deploy --branch main --commit-dirty=true"
   },
   "engines": {
     "node": ">=22"

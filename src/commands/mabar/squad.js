@@ -72,7 +72,7 @@ async function list(interaction) {
 
   const pages = chunkItems(squads, PER_PAGE).map((chunk, i, all) =>
     new EmbedBuilder()
-      .setColor(0x5865f2)
+      .setColor(0x8b5cf6)
       .setTitle('Squad kamu')
       .addFields(chunk.map((squad) => ({ name: safeText(squad.name), value: squad.members.map(mention).join(' ') })))
       .setFooter({ text: `Halaman ${i + 1}/${all.length} · Total ${squads.length} squad` }),

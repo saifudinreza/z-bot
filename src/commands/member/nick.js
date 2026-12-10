@@ -25,7 +25,7 @@ module.exports = {
     await interaction.deferReply();
     await target.setNickname(name, auditReason(interaction.user));
 
-    await logAction(interaction.client, {
+    await logAction(interaction, {
       action: 'nick',
       executor: interaction.user,
       target,

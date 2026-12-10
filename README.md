@@ -1,8 +1,10 @@
-# Zare
+<p align="center"><img src="media/avatar.png" alt="Logo Vexa" width="160"></p>
+
+# Vexa
 
 Bot asisten server Discord untuk mabar Mobile Legends: ngajak teman lewat DM, buka lobby, dan ngurus member langsung dari HP lewat slash command.
 
-Dibuat untuk satu server pribadi, bukan bot publik.
+Bisa ditambahkan ke server mana saja. Slash command didaftarkan global, dan data tiap server (squad, jadwal, statistik, pengaturan) terpisah. Landing page: [vexa-bot.pages.dev](https://vexa-bot.pages.dev).
 
 ## Fitur
 
@@ -10,7 +12,7 @@ Dibuat untuk satu server pribadi, bukan bot publik.
 
 | Command | Fungsi |
 |---|---|
-| `/ajak teman:@Budi @Andi mode:Rank jam:20.00` | DM ajakan dengan tombol **Gas**, **Nanti**, **Nggak bisa**. Jawabannya direkap di channel. |
+| `/ajak rank` · `classic` · `brawl` (misal `/ajak rank teman:@Budi @Andi jam:20.00`) | DM ajakan dengan tombol **Gas**, **Nanti**, **Nggak bisa**. Jawabannya direkap di channel. |
 | `/squad simpan` · `ajak` · `list` · `hapus` | Simpan teman langganan, ajak sekaligus |
 | `/lobby mode:Rank slot:5` | Pengumuman lobby dengan tombol **Ikut** |
 | `/dm on` · `off` · `status` | Atur mau terima DM ajakan atau tidak. `off` juga menghentikan mention dari jadwal rutin. |
@@ -31,13 +33,21 @@ Pilihan **Nanti** diingatkan 15 menit kemudian. Anti-spam: maksimal 10 orang per
 | `/invite` | Buat link undangan |
 | `/online` | Siapa yang lagi online (bisa dipakai semua orang) |
 
-Aksi moderasi dicatat di channel log.
+Aksi moderasi dicatat di channel log yang diatur lewat `/setup log`.
 
 ### 🛠️ Umum
 
-`/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar).
+`/tanya` atau tag `@Vexa` (ngobrol dengan AI, lihat di bawah), `/ping` (cek bot hidup), `/help` (daftar command), dan 🔒 `/setup` (pesan sambutan, auto role member baru, channel jadwal mabar, channel log moderasi).
 
-> Zare tidak punya fitur musik. Untuk musik, pakai bot musik terpisah.
+> Vexa tidak punya fitur musik. Untuk musik, pakai bot musik terpisah.
+
+### 🤖 Ngobrol AI (opsional)
+
+`/tanya pertanyaan:...`, atau tag `@Vexa` diikuti pertanyaan (balas pesan Vexa juga bisa). Memakai paket gratis [Groq](https://console.groq.com/): isi `GROQ_API_KEY` di `.env`, lalu restart bot dan jalankan `npm run deploy`.
+
+- Maksimal 8 pertanyaan per orang per 10 menit.
+- Vexa mengingat 4 tanya-jawab terakhir per channel selama 10 menit.
+- **Privasi:** pertanyaan, nama tampilan penanya, dan ingatan singkat tadi dikirim ke Groq. Pesan lain di server tidak dibaca.
 
 ## Tech stack
 
@@ -68,7 +78,7 @@ Aksi moderasi dicatat di channel log.
    ```
 
    Izin yang diminta: View Channels, Send Messages, Send Messages in Threads, Embed Links, Read Message History, Create Invite, Manage Roles, Manage Nicknames, Kick Members, Ban Members, Timeout Members.
-5. Di **Server Settings → Roles**, seret role Zare ke **atas** role member yang mau diatur.
+5. Di **Server Settings → Roles**, seret role Vexa ke **atas** role member yang mau diatur.
 
 ## Instalasi lokal
 
@@ -77,7 +87,7 @@ git clone https://github.com/saifudinreza/z-bot.git
 cd z-bot
 npm install
 cp .env.example .env     # lalu isi nilainya
-npm run deploy           # daftarkan slash command ke server
+npm run deploy           # daftarkan slash command (global, semua server)
 npm start
 ```
 
@@ -89,8 +99,10 @@ Perintah lain: `npm run dev` (restart otomatis saat file berubah) dan `npm test`
 |---|---|---|
 | `DISCORD_TOKEN` | Ya | Developer Portal → Bot → Reset Token |
 | `CLIENT_ID` | Ya | Developer Portal → General Information → Application ID |
-| `GUILD_ID` | Ya | Klik kanan ikon server → **Copy Server ID** |
-| `LOG_CHANNEL_ID` | Tidak | Klik kanan channel log → **Copy Channel ID**. Kalau kosong, log hanya ke console. |
+| `GUILD_ID` | Tidak | Hanya untuk menghapus command lama yang dulu didaftarkan per server, supaya tidak dobel. |
+| `LOG_CHANNEL_ID` | Tidak | Klik kanan channel log → **Copy Channel ID**. Cadangan untuk server pemilik channel itu saja. Server lain pakai `/setup log`. Kalau tidak ada keduanya, log hanya ke console. |
+| `GROQ_API_KEY` | Tidak | [console.groq.com/keys](https://console.groq.com/keys). Kosong = fitur ngobrol AI mati. |
+| `GROQ_MODEL` | Tidak | Ganti model AI. Default `openai/gpt-oss-120b`. |
 
 Untuk memunculkan menu **Copy ID**, nyalakan **User Settings → Advanced → Developer Mode**.
 
@@ -248,12 +260,12 @@ sudo systemctl start zare
 | Masalah | Solusi |
 |---|---|
 | Windows: `npm install` / `npm ci` gagal di `node-gyp` | Pakai `npm ci --ignore-scripts`. `better-sqlite3` sudah membawa binary siap pakai, jadi tidak perlu compile. |
-| Slash command tidak muncul | Jalankan `npm run deploy`, cek `GUILD_ID`, lalu restart aplikasi Discord |
-| "Missing Permissions" | Cek izin role Zare, dan pastikan posisinya di atas role target |
+| Slash command tidak muncul | Jalankan `npm run deploy`, tunggu beberapa menit (command global butuh waktu menyebar), lalu restart aplikasi Discord |
+| "Missing Permissions" | Cek izin role Vexa, dan pastikan posisinya di atas role target |
 | Bot langsung mati: `... belum diisi di .env` | Isi variabel yang disebut |
 | Login gagal | Token salah atau sudah di-reset |
 | Error "disallowed intents" | Nyalakan **Server Members Intent** dan **Presence Intent** di Developer Portal |
-| DM ajakan tidak sampai | Orangnya menutup DM atau `/dm off`. Zare me-mention dia di channel sebagai gantinya. |
+| DM ajakan tidak sampai | Orangnya menutup DM atau `/dm off`. Vexa me-mention dia di channel sebagai gantinya. |
 | Service tidak jalan | `journalctl -u zare -n 50` |
 
 ## Lisensi dan kredit
