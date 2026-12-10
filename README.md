@@ -1,3 +1,5 @@
+<p align="center"><img src="media/avatar.png" alt="Logo Vexa" width="160"></p>
+
 # Vexa
 
 Bot asisten server Discord untuk mabar Mobile Legends: ngajak teman lewat DM, buka lobby, dan ngurus member langsung dari HP lewat slash command.
@@ -10,7 +12,7 @@ Dibuat untuk satu server pribadi, bukan bot publik.
 
 | Command | Fungsi |
 |---|---|
-| `/ajak teman:@Budi @Andi mode:Rank jam:20.00` | DM ajakan dengan tombol **Gas**, **Nanti**, **Nggak bisa**. Jawabannya direkap di channel. |
+| `/ajak rank` · `classic` · `brawl` (misal `/ajak rank teman:@Budi @Andi jam:20.00`) | DM ajakan dengan tombol **Gas**, **Nanti**, **Nggak bisa**. Jawabannya direkap di channel. |
 | `/squad simpan` · `ajak` · `list` · `hapus` | Simpan teman langganan, ajak sekaligus |
 | `/lobby mode:Rank slot:5` | Pengumuman lobby dengan tombol **Ikut** |
 | `/dm on` · `off` · `status` | Atur mau terima DM ajakan atau tidak. `off` juga menghentikan mention dari jadwal rutin. |
